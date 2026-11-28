@@ -7,6 +7,7 @@ Last updated: 2026-11-28
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-11-27 | 3 | 1 |
 | 2026-11-26 | 1 | 1 |
 | 2026-11-25 | 6 | 3 |
 | 2026-11-24 | 2 | 2 |
@@ -23,7 +24,7 @@ Last updated: 2026-11-28
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-W48 | 10 | 7 |
+| 2026-W48 | 13 | 8 |
 | 2026-W47 | 34 | 29 |
 | 2026-W46 | 22 | 14 |
 | 2026-W45 | 22 | 10 |
@@ -41,7 +42,7 @@ Last updated: 2026-11-28
 ### Monthly (最大12か月保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026-11 | 91 | 62 |
+| 2026-11 | 94 | 63 |
 | 2026-10 | 87 | 67 |
 | 2026-09 | 71 | 55 |
 | 2026-08 | 79 | 57 |
@@ -54,13 +55,14 @@ Last updated: 2026-11-28
 ### Yearly (無制限)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
-| 2026 | 888 | 494 |
+| 2026 | 891 | 495 |
 
 ## Clones
 
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-11-27 | 31 | 12 |
 | 2026-11-26 | 21 | 15 |
 | 2026-11-25 | 80 | 38 |
 | 2026-11-24 | 20 | 11 |
@@ -77,7 +79,7 @@ Last updated: 2026-11-28
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-W48 | 148 | 81 |
+| 2026-W48 | 179 | 93 |
 | 2026-W47 | 92 | 57 |
 | 2026-W46 | 73 | 48 |
 | 2026-W45 | 135 | 73 |
@@ -95,7 +97,7 @@ Last updated: 2026-11-28
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-11 | 455 | 265 |
+| 2026-11 | 486 | 277 |
 | 2026-10 | 353 | 247 |
 | 2026-09 | 253 | 183 |
 | 2026-08 | 232 | 141 |
@@ -108,7 +110,7 @@ Last updated: 2026-11-28
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 3284 | 1742 |
+| 2026 | 3315 | 1754 |
 
 ## Referrers
 
@@ -366,8 +368,8 @@ Last updated: 2026-11-28
 
 | Release Tag | Release Date | Asset Name | Download Count |
 | ---- | ---- | ---- | ---- |
-| v.3.981 | 2026-06-25 | IPAnalyzer-setup.msi | 342 |
-| v.3.981 | 2026-06-25 | IPAnalyzer-setup_arm64.msi | 25 |
+| v.3.981 | 2026-06-25 | IPAnalyzer-setup.msi | 344 |
+| v.3.981 | 2026-06-25 | IPAnalyzer-setup_arm64.msi | 27 |
 | v.3.981 | 2026-06-25 | IPAnalyzer-v.3.981.zip | 60 |
 | v.3.981 | 2026-06-25 | IPAnalyzer-v.3.981_arm64.zip | 14 |
 | v.3.981 | 2026-06-25 | IPAnalyzerSetup.msi | 40 |
@@ -405,7 +407,7 @@ Last updated: 2026-11-28
 | v.3.951 | 2023-10-07 | IPAnalyzerSetup.msi | 86 |
 | v.3.950 | 2023-10-03 | IPAnalyzerSetup.msi | 7 |
 
-**TOTAL: 2175**
+**TOTAL: 2179**
 
 ## Stats
 
