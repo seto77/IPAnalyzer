@@ -162,6 +162,13 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     /// <summary>261125Cl 追加: 主画面・サムネイルがそれぞれ所有する描画先 (PseudoBitmap.RenderInto で描く)。大きさか画素形式が変わったときだけ作り直す。
     /// PseudoBitmap を差し替えても使い回すので、差し替え時の旧 Image の Dispose からは除く</summary>
     private Bitmap mainViewBitmap, thumbViewBitmap;
+
+    /// <summary>261130Cl 追加 (issue #11): 最後に作った切り開き画像と、作ったときの条件 (2θ の開始・終了・ステップは rad)。
+    /// 座標表示と PNG の目盛りは、今の設定値ではなくこの条件から求める (作成後に設定を変えても食い違わない)</summary>
+    private (PseudoBitmap Image, double Start, double End, double Step, int ChiDivision, Ring.Rotation Rotation, Ring.Direction Direction) unrolled;
+
+    /// <summary>261130Cl 追加 (issue #11): 切り開き画像を表示中かどうか。ボタンが Checked のまま別の画像を読むと元画像の表示に戻るので、ボタンではなく表示中の画像で判定する</summary>
+    private bool IsUnrolledShown => unrolled.Image != null && ReferenceEquals(pseudoBitmap, unrolled.Image);
     public bool SkipDrawing { get; set; } = false;
 
     public Size SrcImgSize;
@@ -1250,7 +1257,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             scalablePictureBoxThumbnail.Center = pt;
             Draw();
         }
-        else if (e.Clicks == 2 || e.Button == MouseButtons.Middle)//中心拡大モードでダブルクリックされたとき
+        //else if (e.Clicks == 2 || e.Button == MouseButtons.Middle)//中心拡大モードでダブルクリックされたとき // 261130Cl 変更前
+        else if (!IsUnrolledShown && (e.Clicks == 2 || e.Button == MouseButtons.Middle))//中心拡大モードでダブルクリックされたとき // 261130Cl 変更: 切り開き画像の座標で中心を書き換えない
         {
             //クリックされた位置を中心にする。
             FormProperty.DirectSpotPosition = new PointD(pt.X, pt.Y);
@@ -1299,6 +1307,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     private bool scalablePictureBox_MouseDown2(object sender, MouseEventArgs e, PointD pt)
     {
         if (!IsImageReady) return true; ;
+
+        if (IsUnrolledShown) return false; // 261130Cl 追加 (issue #11): 切り開き画像の座標は元画像の座標ではないので、中心設定・マスク・リング選択をしない (ズームと移動は続行)
 
         //マニュアルスポットモード時
         if (toolStripMenuItemMaskSpotsManual.Checked)
@@ -1475,6 +1485,34 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         //マウス位置のピクセル情報　ここから
         int X = (int)(pt.X + 0.5);
         int Y = (int)(pt.Y + 0.5);
+
+        #region 261130Cl 追加 (issue #11): 切り開き画像の表示中は、横 = 2θ、縦 = χ として座標を表示する
+        if (IsUnrolledShown)
+        {
+            if (pt.X >= -0.5 && X < pseudoBitmap.Width && pt.Y >= -0.5 && Y < pseudoBitmap.Height)
+            {
+                //列 X の中心は Start + X * Step、行 Y の中心は Y * 360° / ChiDivision (Ring.GetUnrolledImageArray のビンの取り方)
+                var twoTheta = unrolled.Start + pt.X * unrolled.Step;
+                var chiUnrolled = 2 * Math.PI * pt.Y / unrolled.ChiDivision;
+                if (chiUnrolled < 0) chiUnrolled += 2 * Math.PI;
+                //実座標は、χ の設定を「右が 0、時計回り」の角度に戻して求める。2θ が 90° 以上では平面上の位置が無い
+                var azimuth = (unrolled.Rotation == Ring.Rotation.Clockwise ? chiUnrolled : -chiUnrolled) + Ring.ChiOrigin(unrolled.Direction);
+                var radius = IP.FilmDistance * Math.Tan(twoTheta);
+                var hasPosition = twoTheta < Math.PI / 2;
+
+                labelMousePointPixel.Text = $"{X,5},{Y,5}";
+                labelMousePointReal.Text = hasPosition ? $"{radius * Math.Cos(azimuth),7:f3}, {radius * Math.Sin(azimuth),7:f3}" : "---";
+                labelMousePointIntensity.Text = pseudoBitmap.SrcValuesGray[X + Y * pseudoBitmap.Width].ToString("0.###");
+                labelMousePointR.Text = hasPosition ? radius.ToString("f2") : "---";
+                labelMousePointTheta.Text = $"{180.0 / Math.PI * twoTheta:f3}°";
+                labelMousePointD.Text = $"{IP.WaveLength / 2 * 10 / Math.Sin(twoTheta / 2):f3}Å";
+                labelMousePointChi.Text = $"{180.0 / Math.PI * chiUnrolled:f2}°";
+                labelResolution.Text = $"Mag: {scalablePictureBox.Zoom:f2}";
+            }
+            return false;//マスク・リングの操作はしない (ズームと移動は続行)
+        }
+        #endregion
+
         double r = 0, chi = 0, newX = 0, newY = 0;
         try
         {
@@ -1653,6 +1691,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
         if (FormProperty.checkBoxManualMaskMode.Checked)//マスクモード時
         {
+            if (IsUnrolledShown) return false; // 261130Cl 追加 (issue #11): 切り開き画像の座標で元画像のマスクを書き換えない
+
             if (FormProperty.radioButtonManualCircle.Checked)//サークルモードの時
             {
                 if (manualMaskPoints.Count == 1)
@@ -1714,7 +1754,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     //マウスホイール
     private bool scalablePictureBox_MouseWheel2(object sender, MouseEventArgs e, PointD pt)
     {
-        if (FormProperty.checkBoxManualMaskMode.Checked && FormProperty.radioButtonManualSpot.Checked)
+        //if (FormProperty.checkBoxManualMaskMode.Checked && FormProperty.radioButtonManualSpot.Checked) // 261130Cl 変更前
+        if (FormProperty.checkBoxManualMaskMode.Checked && FormProperty.radioButtonManualSpot.Checked && !IsUnrolledShown) // 261130Cl 変更: 切り開き画像の表示中はマスク操作をしないので、ズームに使う
         {
             if (e.Delta > 0)
                 FormProperty.numericUpDownManualSpotSize.Value = Math.Min(FormProperty.numericUpDownManualSpotSize.Maximum, FormProperty.numericUpDownManualSpotSize.Value + 1);
@@ -2364,13 +2405,16 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
         try // 261125Cl 変更: 目盛の描画や保存で例外が出ても、Clone した bmp (目盛付きなら bmpWithAxis) を必ず Dispose する
         {
-            if (toolStripButtonUnroll.Checked) //UnrolledImageの目盛を付ける
+            //if (toolStripButtonUnroll.Checked) //UnrolledImageの目盛を付ける // 261130Cl 変更前
+            if (IsUnrolledShown) //UnrolledImageの目盛を付ける // 261130Cl 変更: 表示中の画像で判定する (ボタンが Checked のまま別の画像を読むと、元画像に目盛りが付いていた)
             {
                 var bmpWithAxis = new Bitmap(bmp.Width + 40, bmp.Height + 40);
                 try // 261125Cl 変更: bmp へ代入する前に例外が出たら bmpWithAxis もここで Dispose する
                 {
-                    var upper = (double)FormProperty.numericUpDownUnrolledImageXend.Value;
-                    var lower = (double)FormProperty.numericUpDownUnrolledImageXstart.Value;
+                    //var upper = (double)FormProperty.numericUpDownUnrolledImageXend.Value; // 261130Cl 変更前
+                    //var lower = (double)FormProperty.numericUpDownUnrolledImageXstart.Value;
+                    var upper = Math.Round(unrolled.End / Math.PI * 180, 4); // 261130Cl 変更: 画像を作ったときの範囲を使う (Round は rad との往復の丸め誤差を消す。入力は小数 4 桁まで)
+                    var lower = Math.Round(unrolled.Start / Math.PI * 180, 4);
 
                     //ここより角度目盛りの描画
                     //260712Cl 共通式 Math.Pow(10, Log10-1) をくくり出し if-else 連鎖を switch 式化 (数値は旧コードと同一)
@@ -2394,8 +2438,11 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
                         for (int i = 0; i <= 360; i += 30)
                         {
-                            g.DrawLine(pen, 35, ((360 - i) / 360.0) * bmp.Height, 40, ((360 - i) / 360.0) * bmp.Height);
-                            g.DrawString(i.ToString("#,#.###############"), strFont, Brushes.LightBlue, new PointF(0, (float)((360 - i) / 360.0) * bmp.Height));
+                            //g.DrawLine(pen, 35, ((360 - i) / 360.0) * bmp.Height, 40, ((360 - i) / 360.0) * bmp.Height); // 261130Cl 変更前
+                            //g.DrawString(i.ToString("#,#.###############"), strFont, Brushes.LightBlue, new PointF(0, (float)((360 - i) / 360.0) * bmp.Height));
+                            // 261130Cl 変更 (issue #11): 切り開き画像の χ は上から下へ 0°→360°。目盛りが上下逆だった。0 は書式 "#,#" では空になるので ToString() にする
+                            g.DrawLine(pen, 35, i / 360f * bmp.Height, 40, i / 360f * bmp.Height);
+                            g.DrawString(i.ToString(), strFont, Brushes.LightBlue, new PointF(0, i / 360f * bmp.Height));
                         }
 
                         g.DrawImage(bmp, new Point(40, 0));
@@ -4383,6 +4430,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             //260712Cl 同一引数で3個生成していた PseudoBitmap を1個に集約し共有 (通常経路の initializeFilter と同じパターン。
             //         Draw() は field pseudoBitmap を使い、各コントロールは repaint 用に参照を保持するだけなので挙動は不変)
             pseudoBitmap = new PseudoBitmap(imageArray, imageArray.Length / chiDivision, scale, scale, scale, false);
+            unrolled = (pseudoBitmap, xStart, xEnd, xStep, chiDivision, Ring.ChiRotation, Ring.ChiDirection); // 261130Cl 追加 (issue #11)
             // 261125Cl 変更: initializeFilter と同じく、PseudoBitmap の setter が外すだけの旧 Image (Clone した自前の Bitmap) を Dispose する
             var oldMain = scalablePictureBox.pictureBox.Image;
             var oldThumb = scalablePictureBoxThumbnail.pictureBox.Image;
@@ -4401,6 +4449,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         }
         else
         {
+            unrolled = default; // 261130Cl 追加 (issue #11)
             //initializeFilter();
             initializeFilter(false); // 261124Cl 変更: 展開表示を閉じるだけで未保存の手動マスク・しきい値マスクが消えていた。画像は読み替えていないので残す
             IntegralArea_Changed(this, EventArgs.Empty);
