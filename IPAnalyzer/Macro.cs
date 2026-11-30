@@ -501,13 +501,17 @@ public class Macro : MacroBase
         [Help("Set the canvas area so that the whole image is visible.")]
         public void SetFullArea() => Execute(new Action(() =>
         {
-            var width = (int)(CanvasMagnification * p.main.IP.SrcWidth + 0.5);
-            var height = (int)(CanvasMagnification * p.main.IP.SrcHeight + 0.5);
+            //var width = (int)(CanvasMagnification * p.main.IP.SrcWidth + 0.5); // 261130Cl 変更前
+            //var height = (int)(CanvasMagnification * p.main.IP.SrcHeight + 0.5);
+            int imageWidth = p.main.pseudoBitmap.Width, imageHeight = p.main.pseudoBitmap.Height; // 261130Cl 変更: 表示中の画像 (切り開き画像を含む) の寸法
+            var width = (int)(CanvasMagnification * imageWidth + 0.5);
+            var height = (int)(CanvasMagnification * imageHeight + 0.5);
 
             if (width < 1 || height < 1) return;
 
             SetCanvasSize(width, height);
-            SetCanvasCenter(p.main.IP.SrcWidth / 2.0, p.main.IP.SrcHeight / 2.0);
+            //SetCanvasCenter(p.main.IP.SrcWidth / 2.0, p.main.IP.SrcHeight / 2.0); // 261130Cl 変更前
+            SetCanvasCenter(imageWidth / 2.0, imageHeight / 2.0);
         }));
 
     }
@@ -592,6 +596,32 @@ public class Macro : MacroBase
             // 260414Cl toolStripMenuItemAzimuthalDivisionAnalysis 直接アクセスを廃止
             set => Execute(new Action(() => p.main.AzimuthalDivisionAnalysisEnabled = value));
             get => Execute(() => p.main.AzimuthalDivisionAnalysisEnabled);
+        }
+
+        // 261130Cl 追加 (issue #11): χ の設定。Ring.ChiDirection を直接変えず、UI の設定を変える (偏光補正と表示の更新を通すため)
+        [Help("String. \r\n Set/get the direction of χ = 0: 'Right', 'Bottom', 'Left' or 'Top'.")]
+        public string ChiDirection
+        {
+            set => Execute(new Action(() =>
+            {
+                var prop = p.main.FormProperty;
+                (value?.Trim().ToLowerInvariant() switch
+                {
+                    "right" => prop.radioButtonChiRight,
+                    "bottom" => prop.radioButtonChiBottom,
+                    "left" => prop.radioButtonChiLeft,
+                    "top" => prop.radioButtonChiTop,
+                    _ => throw new ArgumentException("ChiDirection must be 'Right', 'Bottom', 'Left' or 'Top'."),
+                }).Checked = true;
+            }));
+            get => Execute(() => Ring.ChiDirection.ToString());
+        }
+
+        [Help("True/False. \r\n If true, χ increases clockwise.")]
+        public bool ChiClockwise
+        {
+            set => Execute(new Action(() => (value ? p.main.FormProperty.radioButtonChiClockwise : p.main.FormProperty.radioButtonChiCounterclockwise).Checked = true));
+            get => Execute(() => Ring.ChiRotation == Ring.Rotation.Clockwise);
         }
 
         // 260414Cl toolStripMenuItem* 直接アクセスを廃止し FormMain の bool プロパティ経由に変更

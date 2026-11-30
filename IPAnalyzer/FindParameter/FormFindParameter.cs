@@ -1374,6 +1374,7 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
 
         IP.SrcWidth = formMain.IP.SrcWidth;
         IP.SrcHeight = formMain.IP.SrcHeight;
+        formMain.RequestUnroll(); // 261130Cl 追加: 上でマスクを戻した
         formMain.Draw();
     }
 
@@ -1569,7 +1570,10 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
             int n = 0;
             for (int i = 0; i < crystal[profileNumber].Plane.Count; i++)
                 if (crystal[profileNumber].Plane[i].IsFittingChecked)
-                    ellipseParameters[n++].Add(crystal[profileNumber].Plane[i].MillimeterObs, (double)j / NumberOfDirection * Math.PI * 2.0);
+                    //ellipseParameters[n++].Add(crystal[profileNumber].Plane[i].MillimeterObs, (double)j / NumberOfDirection * Math.PI * 2.0); // 261130Cl 変更前
+                    // 261130Cl 修正 (issue #11): 扇形は χ の設定 (基準方向・回転) に従うので、検出器上の方位角に直して渡す。矩形の帯の角度は初めから検出器上の方位角
+                    ellipseParameters[n++].Add(crystal[profileNumber].Plane[i].MillimeterObs,
+                        radioButtonSector.Checked ? Ring.ChiToAzimuth((double)j / NumberOfDirection * Math.PI * 2.0) : (double)j / NumberOfDirection * Math.PI * 2.0);
 
             if (backgroundWorkerRefine.CancellationPending) return null;
 

@@ -356,6 +356,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         numericUpDownThresholdOfIntensityMax.Enabled = checkBoxThresholdMax.Checked;
         numericUpDownThresholdOfIntensityMin.Enabled = checkBoxThresholdMin.Checked;
         RecalcThresholdMasks();
+        formMain.RequestUnroll(); // 261130Cl 追加
         formMain.Draw();
     }
 
@@ -440,6 +441,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         #endregion
         RecalcThresholdMasks(); // 261125Cl 変更
 
+        formMain.RequestUnroll(); // 261130Cl 追加
         formMain.Draw();
     }
 
@@ -465,6 +467,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         #endregion
         RecalcThresholdMasks(); // 261125Cl 変更
 
+        formMain.RequestUnroll(); // 261130Cl 追加
         formMain.Draw();
     }
 
@@ -873,6 +876,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
 
     private void numericUpDownSplineWidth_ValueChanged(object sender, EventArgs e)
     {
+        if (formMain.IsUnrolledShown) return; // 261130Cl 追加: FilterTemporary は元画像の座標で使う
         formMain.setSpline();
         formMain.pseudoBitmap.FilterTemporary.Clear();
         formMain.pseudoBitmap.FilterTemporary.AddRange(formMain.splineTemp); //260712Cl List→List の AddRange は ToArray コピー不要
@@ -897,6 +901,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         else if (text.Contains("Right"))
             MaskRight();
 
+        formMain.RequestUnroll(); // 261130Cl 追加
         formMain.Draw();
     }
 
@@ -934,6 +939,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
     {
         if (Ring.IsSpots.Length > 0)
             Array.Clear(Ring.IsSpots); //260712Cl 逐次代入を一括クリア化
+        formMain.RequestUnroll(); // 261130Cl 追加
         formMain.Draw();
     }
 

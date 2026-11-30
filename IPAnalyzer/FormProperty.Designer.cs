@@ -867,6 +867,7 @@
             // radioButton2
             // 
             resources.ApplyResources(radioButton2, "radioButton2");
+            radioButton2.Enabled = false; // 261130Cl 追加: 長さ・d の単位は未実装 (値は常に 2θ として扱われる)
             radioButton2.Name = "radioButton2";
             toolTip.SetToolTip(radioButton2, resources.GetString("radioButton2.ToolTip"));
             // 
@@ -881,6 +882,7 @@
             // radioButton3
             // 
             resources.ApplyResources(radioButton3, "radioButton3");
+            radioButton3.Enabled = false; // 261130Cl 追加: 長さ・d の単位は未実装 (値は常に 2θ として扱われる)
             radioButton3.Name = "radioButton3";
             toolTip.SetToolTip(radioButton3, resources.GetString("radioButton3.ToolTip"));
             // 
