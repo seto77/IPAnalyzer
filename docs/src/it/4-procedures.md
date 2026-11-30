@@ -40,7 +40,7 @@ Quando l'ottimizzazione geometrica fatica a convergere, cercare in modo esaustiv
 2. Allineare approssimativamente la posizione del centro nella finestra principale (Trova centro aiuta).
 3. Scegliere le voci da ottimizzare e inserire l'ampiezza del passo **Passo iniziale (Initial step)** (centrata sul valore corrente) e il numero di passi su ciascun lato (**Intervallo di ricerca (Search range)**). Per un rivelatore piano, la dimensione del pixel non è oggetto della ricerca. Per esempi numerici vedere [Trova parametri (forza bruta)](6-find-parameter.md).
 4. Impostare la **Regione di integrazione (Integral Region)** in modalità fenditura (Rettangolo, Rectangle) con una larghezza di banda stretta aiuta a sopprimere il rumore.
-5. Avviare la ricerca con **Ottimizza (Optimize)**. In ogni ciclo viene adottata la combinazione con il valore di valutazione R più piccolo, che viene scritta automaticamente nei parametri della finestra principale.
+5. Avviare la ricerca con **Ottimizza (Optimize)**. Al termine, i parametri con il valore di valutazione R più piccolo vengono scritti automaticamente nella finestra principale.
 
 ## Elaborazione automatica (Procedura automatica)
 

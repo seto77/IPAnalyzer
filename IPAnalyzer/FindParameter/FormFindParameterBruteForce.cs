@@ -105,6 +105,11 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
     private void FormOptimizeSaclaEH5Parameter_FormClosing(object sender, FormClosingEventArgs e)
     {
         e.Cancel = true;
+        if (IsSearching) // 261130Cl 追加: 探索中に閉じようとしたら、停止だけする
+        {
+            cancellation.Cancel();
+            return;
+        }
         FormMain.toolStripButtonFindParameterBruteForce.Checked = false;
 
     }
@@ -218,6 +223,7 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
 
     private void buttonGetProfile_Click(object sender, EventArgs e)
     {
+        if (IsSearching) return; // 261130Cl 追加
         getProfile();
     }
 
@@ -310,6 +316,7 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
 
     private void numericUpDownFittingRangeForGandolfi_ValueChanged(object sender, EventArgs e)
     {
+        if (IsSearching) return; // 261130Cl 追加
         Profile profile = graphControl1.Profile;
 
         if (profile != null && profile.Pt != null && profile.Pt.Count > 0)
@@ -321,6 +328,321 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
         }
     }
 
+    #region 261130Cl 変更: 最適化の作り直し
+    // 以前は、候補ごとに数値欄を書き換えて画面の更新・マスクの計算・積分を行い、候補を 1 つずつ評価していた。
+    // 今は、条件を最初に読み取り、UI にも Ring の静的な状態にも触れない評価器 (BruteForceEvaluator) で候補を並列に評価し、最後に最良の値だけを書き込む。
+    // 探索 (GridPatternSearch) は、格子の総当たり → 動いた向きへの外挿 → 軸ごとに刻みを縮める、を巡ごとに行い、最初の巡の後に座標の向きの探索で微調整する
+
+    private CancellationTokenSource cancellation; // 探索中だけ null でない
+    private bool IsSearching => cancellation != null;
+
+    private void buttonStop_Click(object sender, EventArgs e) => cancellation?.Cancel();
+
+    private async void buttonOptimizeSacla_Click(object sender, EventArgs e)
+    {
+        if (IsSearching || !FormMain.IsImageReady) return;
+        FormMain.SetIntegralProperty();
+        var ip = FormMain.IP.Clone();
+        (ip.Camera, ip.ConcentricMode, ip.Mode) = (IntegralProperty.CameraEnum.FlatPanel, true, HorizontalAxis.Angle);
+        // 同じ面間隔の線 (Kα1, Kα2 の組など) は、同じ波長で同じ位置に計算されるので 1 本にまとめる
+        var lines = crystalControl1.Crystal.Plane.Where(p => p.d > WaveLength / 2).Select(p => p.d).Distinct().OrderDescending().Select(d => new BruteForceEvaluator.Line(d, double.NaN)).ToArray();
+
+        bool directMode = DetectorCoordinates == FormProperty.DetectorCoordinatesEnum.DirectSpot;
+        // 変数: カメラ長 (1 または 2, mm), X, Y (直接点または足, 画素), φ (°), τ (°), 波長 (nm)
+        double[] initial = directMode ? [CameraLength1, DirectX, DirectY, Phi, Tau, WaveLength] : [CameraLength2, FootX, FootY, Phi, Tau, WaveLength];
+        double tanKsi = Math.Tan(ip.ksi);
+        (IntegralProperty, double) toProperty(double[] x)
+        {
+            var q = ip.Clone();
+            (q.phi, q.tau, q.WaveLength) = (x[3] / 180 * Math.PI, x[4] / 180 * Math.PI, x[5]);
+            if (directMode)
+                (q.FilmDistance, q.CenterX, q.CenterY) = (x[0], x[1], x[2]);
+            else
+            {
+                // 足 → 直接点 (FormProperty.ApplyDetectorParameters と同じ式)
+                var c1 = x[0] / Math.Cos(q.tau);
+                double realX = c1 * Math.Sin(q.phi) * Math.Sin(q.tau), realY = -c1 * Math.Cos(q.phi) * Math.Sin(q.tau);
+                (q.FilmDistance, q.CenterX, q.CenterY) = (c1, x[1] - (realX - realY * tanKsi) / q.PixSizeX, x[2] - realY / q.PixSizeY);
+            }
+            return (q, x[5]);
+        }
+        GridPatternSearch.Axis axis(CheckBox check, double step, int range) => new(step, check.Checked ? range : 0);
+        GridPatternSearch.Axis[] axes = [
+            axis(checkBoxCameraLength, numericBoxCameraLengthStep.Value, numericBoxCameraLengthRange.ValueInteger),
+            axis(checkBoxPointX, numericBoxPointXStep.Value, numericBoxFootPointXRange.ValueInteger),
+            axis(checkBoxPointY, numericBoxPointYStep.Value, numericBoxFootPointYRange.ValueInteger),
+            axis(checkBoxPhi, numericBoxPhiStep.Value, numericBoxPhiRange.ValueInteger),
+            axis(checkBoxTau, numericBoxTauStep.Value, numericBoxTauRange.ValueInteger),
+            axis(checkBoxWaveLength, numericBoxWaveLengthStep.Value * 0.1, numericBoxWaveLengthRange.ValueInteger)];
+
+        // 微調整では、φ と τ を、独立に動かせる傾きの 2 成分 (τcosφ, τsinφ) に替える (τ が小さいと φ の刻みでは進めないため)
+        Func<double[], double[]> toLocal = null, fromLocal = null;
+        double[] localSteps = [.. axes.Select(a => a.Range > 0 ? a.Step : 0)];
+        if (localSteps[3] > 0 && localSteps[4] > 0)
+        {
+            double sign = initial[4] < 0 ? -1 : 1;
+            localSteps[3] = localSteps[4] = Math.Max(localSteps[4], 0.02);
+            toLocal = p => { var (s, c) = Math.SinCos(p[3] / 180 * Math.PI); return [p[0], p[1], p[2], p[4] * c, p[4] * s, p[5]]; };
+            fromLocal = p => { var t = Math.Sqrt(p[3] * p[3] + p[4] * p[4]); return [p[0], p[1], p[2], t > 0 ? Math.Atan2(p[4] * sign, p[3] * sign) / Math.PI * 180 : 0, t * sign, p[5]]; };
+            // 足の座標では、傾きを変えると直接点が大きく動く (傾きと位置の相関が強い) ので、位置は直接点で動かす
+            if (!directMode && localSteps[1] > 0 && localSteps[2] > 0)
+            {
+                (double X, double Y) footOffset(double[] p) // 足 − 直接点 (画素)
+                {
+                    double tau = p[4] / 180 * Math.PI, phi = p[3] / 180 * Math.PI, c1 = p[0] / Math.Cos(tau), realX = c1 * Math.Sin(phi) * Math.Sin(tau), realY = -c1 * Math.Cos(phi) * Math.Sin(tau);
+                    return ((realX - realY * tanKsi) / ip.PixSizeX, realY / ip.PixSizeY);
+                }
+                var (polarToLocal, localToPolar) = (toLocal, fromLocal);
+                toLocal = p => { var (x, y) = footOffset(p); return polarToLocal([p[0], p[1] - x, p[2] - y, p[3], p[4], p[5]]); };
+                fromLocal = p => { var q = localToPolar(p); var (x, y) = footOffset(q); return [q[0], q[1] + x, q[2] + y, q[3], q[4], q[5]]; };
+            }
+        }
+
+        var evaluator = new BruteForceEvaluator
+        {
+            ToProperty = toProperty, Intensity = Ring.Intensity, Width = ip.SrcWidth, Valid = validPixels(), Lines = lines,
+            FittingRange = numericBoxFittingRange.Value, Step = FormMain.FormProperty.StepAngle, Weight = numericBoxWeight.Value,
+        };
+        string[] names = ["CL", "X", "Y", "Phi", "Tau", "Wave"];
+        await optimize(evaluator, initial, axes, (int)numericBoxIteration.Value, names, toLocal, fromLocal, localSteps, best =>
+        {
+            if (directMode)
+            {
+                if (axes[0].Range > 0) CameraLength1 = best[0];
+                if (axes[1].Range > 0) DirectX = best[1];
+                if (axes[2].Range > 0) DirectY = best[2];
+            }
+            else
+            {
+                if (axes[0].Range > 0) CameraLength2 = best[0];
+                if (axes[1].Range > 0) FootX = best[1];
+                if (axes[2].Range > 0) FootY = best[2];
+            }
+            if (axes[3].Range > 0) Phi = best[3];
+            if (axes[4].Range > 0) Tau = best[4];
+            if (axes[5].Range > 0) WaveLength = best[5]; // 波長を書き込むと特性 X 線の選択が外れるので、最適化したときだけ書き込む
+        });
+    }
+
+    private async void buttonOptimizeGandolfi_Click(object sender, EventArgs e)
+    {
+        if (IsSearching || !FormMain.IsImageReady) return;
+        InitializeCrystalPlane(); // 中で SetIntegralProperty が呼ばれる
+        var ip = FormMain.IP.Clone();
+        (ip.Camera, ip.ConcentricMode, ip.Mode) = (IntegralProperty.CameraEnum.Gandolfi, true, HorizontalAxis.Angle);
+        var waveControl = FormMain.FormProperty.waveLengthControl;
+        bool kAlpha = waveControl.WaveSource == WaveSource.Xray && waveControl.XrayWaveSourceElementNumber != 0 && waveControl.XrayWaveSourceLine == XrayLine.Ka;
+        var lines = crystalControl1.Crystal.Plane.OrderBy(p => p.XCalc).Select(p => new BruteForceEvaluator.Line(p.d, 2 * p.d * Math.Sin(p.XCalc / 360 * Math.PI))).ToArray();
+
+        // 変数: カメラ長, 中心 X, Y, 画素の大きさ X, Y, τ, φ, 半径。組 (中心 / 画素 / カメラ長と半径 / 傾き) ごとに格子を作る
+        double[] initial = [CameraLength1, DirectSpotPosition.X, DirectSpotPosition.Y, PixX, PixY, Tau, Phi, Radius];
+        (IntegralProperty, double) toProperty(double[] x)
+        {
+            var q = ip.Clone();
+            (q.FilmDistance, q.CenterX, q.CenterY, q.PixSizeX, q.PixSizeY, q.tau, q.phi, q.GandolfiRadius) = (x[0], x[1], x[2], x[3], x[4], x[5] / 180 * Math.PI, x[6] / 180 * Math.PI, x[7]);
+            return (q, q.WaveLength);
+        }
+        GridPatternSearch.Axis axis(CheckBox check, NumericUpDown step, NumericUpDown range, int group) => new((double)step.Value, check.Checked ? (int)range.Value : 0, group);
+        var center = axis(checkBoxCenterPosition, numericUpDownCenterPositionStep, numericUpDownCenterPositionRange, 0);
+        var pixel = axis(checkBoxPixelSize, numericUpDownPixelSizeStep, numericUpDownPixelSizeRange, 1);
+        var tilt = axis(checkBoxIPTilt, numericUpDownIPTiltStep, numericUpDownTiltRange, 3);
+        GridPatternSearch.Axis[] axes = [
+            axis(checkBoxCameraLengthGandlfi, numericUpDownCameraLengthStep, numericUpDownCameraLengthRange, 2), center, center, pixel, pixel, tilt, tilt,
+            axis(checkBoxGandlfiRadius, numericUpDownGandolfiRadiusStep, numericUpDownGandolfiRadiusRange, 2)];
+
+        var evaluator = new BruteForceEvaluator
+        {
+            ToProperty = toProperty, Intensity = Ring.Intensity, Width = ip.SrcWidth, Valid = validPixels(), Lines = lines,
+            FittingRange = (double)numericUpDownFittingRangeForGandolfi.Value, Step = FormMain.FormProperty.StepAngle, Gandolfi = true, KAlpha = kAlpha,
+        };
+        string[] names = ["CL", "X", "Y", "PixX", "PixY", "Tau", "Phi", "Radius"];
+        await optimize(evaluator, initial, axes, (int)numericUpDownIterationGandolfi.Value, names, null, null, null, best =>
+        {
+            CameraLength1 = best[0];
+            DirectSpotPosition = new PointD(best[1], best[2]);
+            (PixX, PixY, Tau, Phi, Radius) = (best[3], best[4], best[5], best[6], best[7]);
+        });
+    }
+
+    /// <summary>今の設定で積分に使う画素 (領域・スポット・しきい値)。1D の積分角度範囲では制限しない</summary>
+    private bool[] validPixels()
+        => Ring.GetValidPixelsInRegion(FormMain.FormProperty.checkBoxOmitSpots.Checked, FormMain.FormProperty.checkBoxThresholdMin.Checked, FormMain.FormProperty.checkBoxThresholdMax.Checked);
+
+    /// <summary>探索を別スレッドで実行し、その間は進捗を表示する。終わったら (停止したときも) それまでの最良の値を書き込む</summary>
+    private async Task optimize(BruteForceEvaluator evaluator, double[] initial, GridPatternSearch.Axis[] axes, int cycles, string[] names,
+        Func<double[], double[]> toLocal, Func<double[], double[]> fromLocal, double[] localSteps, Action<double[]> write)
+    {
+        GridPatternSearch search;
+        long gridSize;
+        try
+        {
+            search = new GridPatternSearch(evaluator.Score, initial, axes);
+            gridSize = search.GridSize;
+        }
+        catch (OverflowException) { gridSize = long.MaxValue; search = null; }
+        string message = null;
+        if (evaluator.Lines.Length == 0 || !(evaluator.FittingRange > 0) || !(evaluator.Step > 0))
+            message = Crystallography.Localization.Loc(
+                en: "There are no diffraction lines to fit. Check the standard material, the 2θ range, the step and the fitting range, and press 'Get profile'.",
+                ja: "フィットする回折線がありません。標準物質・2θ の範囲・刻み・フィッティング範囲を確認し、「プロファイル取得」を押してください。",
+                de: "Es gibt keine anzupassenden Beugungslinien. Bitte Standardmaterial, 2θ-Bereich, Schrittweite und Anpassungsbereich prüfen und das Profil abrufen.",
+                fr: "Il n'y a aucune raie de diffraction à ajuster. Vérifiez le matériau étalon, la plage de 2θ, le pas et la plage d'ajustement, puis obtenez le profil.",
+                es: "No hay líneas de difracción que ajustar. Compruebe el material patrón, el intervalo de 2θ, el paso y el intervalo de ajuste, y obtenga el perfil.",
+                pt: "Não há linhas de difração para ajustar. Verifique o material padrão, o intervalo de 2θ, o passo e o intervalo de ajuste e obtenha o perfil.",
+                it: "Non ci sono linee di diffrazione da adattare. Controllare il materiale standard, l'intervallo 2θ, il passo e l'intervallo di fitting, quindi ottenere il profilo.",
+                ru: "Нет дифракционных линий для подгонки. Проверьте стандартный материал, диапазон 2θ, шаг и диапазон подгонки и получите профиль.",
+                zhHans: "没有可拟合的衍射线。请检查标准物质、2θ 范围、步长和拟合范围，然后获取图谱。",
+                zhHant: "沒有可擬合的繞射線。請檢查標準物質、2θ 範圍、步進與擬合範圍，然後取得圖譜。",
+                ko: "피팅할 회절선이 없습니다. 표준 물질, 2θ 범위, 스텝, 피팅 범위를 확인하고 프로파일을 가져오십시오.");
+        else if (gridSize == 0)
+            message = Crystallography.Localization.Loc(
+                en: "Select at least one parameter to optimize (with a positive step and range).", ja: "最適化するパラメータを 1 つ以上選んでください (刻みと範囲は正の値)。",
+                de: "Bitte mindestens einen zu optimierenden Parameter auswählen (Schrittweite und Bereich positiv).", fr: "Sélectionnez au moins un paramètre à optimiser (pas et plage positifs).",
+                es: "Seleccione al menos un parámetro que optimizar (con paso e intervalo positivos).", pt: "Selecione pelo menos um parâmetro a otimizar (com passo e intervalo positivos).",
+                it: "Selezionare almeno un parametro da ottimizzare (con passo e intervallo positivi).", ru: "Выберите хотя бы один параметр для оптимизации (шаг и диапазон должны быть положительными).",
+                zhHans: "请至少选择一个要优化的参数（步长和范围为正值）。", zhHant: "請至少選擇一個要最佳化的參數（步進與範圍為正值）。", ko: "최적화할 파라미터를 하나 이상 선택하십시오 (스텝과 범위는 양수).");
+        else if (gridSize > 1_000_000)
+            message = string.Format(Crystallography.Localization.Loc(
+                en: "There are too many candidates per cycle ({0}). Reduce the ranges.", ja: "1 巡あたりの候補が多すぎます ({0})。範囲を小さくしてください。", de: "Zu viele Kandidaten pro Zyklus ({0}). Bitte die Bereiche verkleinern.",
+                fr: "Trop de candidats par cycle ({0}). Réduisez les plages.", es: "Demasiados candidatos por ciclo ({0}). Reduzca los intervalos.", pt: "Candidatos demais por ciclo ({0}). Reduza os intervalos.",
+                it: "Troppi candidati per ciclo ({0}). Ridurre gli intervalli.", ru: "Слишком много кандидатов за цикл ({0}). Уменьшите диапазоны.", zhHans: "每个循环的候选过多 ({0})。请缩小范围。", zhHant: "每個循環的候選過多 ({0})。請縮小範圍。", ko: "한 사이클의 후보가 너무 많습니다 ({0}). 범위를 줄이십시오."), gridSize);
+        if (message != null)
+        {
+            MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        Control[] disabled = [.. new Control[] { FormMain, FormMain.FormProperty, crystalControl1, buttonOptimize, buttonOptimizeGandolfi, buttonGetProfile, numericBoxFittingRange, numericUpDownFittingRangeForGandolfi,
+            radioButtonStandardAu, radioButtonStandardCeO2, radioButtonStandardLaB6, radioButtonStandardAl2O3, radioButtonStandardOther, radioButtonDirectSpotMode, radioButtonFootMode }.Where(c => c.Enabled)];
+        var sw = Stopwatch.StartNew();
+        int cycle = 0, finishedCycles = 0;
+        long done = 0, lastDone = 0, lastTime = 0;
+
+        void report()
+        {
+            var (best, steps) = (search.Best, search.Steps);
+            double progress = Math.Min(1, (finishedCycles + Math.Min(1, Interlocked.Read(ref done) / (double)gridSize)) / cycles);
+            long now = sw.ElapsedMilliseconds, evaluations = search.Evaluations;
+            toolStripStatusLabel1.Text = $"  {(evaluations > lastDone ? (now - lastTime) / (double)(evaluations - lastDone) : 0):f2} ms / step.  Elapsed Time: {now / 1000.0:f1} sec.";
+            (lastDone, lastTime) = (evaluations, now);
+            toolStripProgressBar1.Value = (int)(progress * toolStripProgressBar1.Maximum);
+            var text = new System.Text.StringBuilder();
+            text.Append($"Cycle: {Math.Min(cycle + 1, cycles)} / {cycles}   ({evaluations} evaluations)\r\nCurrent best values\r\n");
+            for (int i = 0; i < names.Length; i++)
+                if (axes[i].Range > 0)
+                    text.Append($"    {names[i],-6}: {best[i]:g10}{(Math.Abs(best[i] - initial[i]) > 1e-10 ? " (Changed)" : " (Unchanged)")}\r\n");
+            text.Append("Current steps\r\n");
+            for (int i = 0; i < names.Length; i++)
+                if (axes[i].Range > 0)
+                    text.Append($"    {names[i],-6}: {steps[i]:g6}\r\n");
+            text.Append($"\r\nScore: {search.BestScore:g10}\r\n");
+            textBox1.Text = text.ToString();
+        }
+        void draw(double[] x)
+        {
+            var (profile, peaks) = evaluator.Display(x);
+            foreach (var p in crystalControl1.Crystal.Plane)
+            {
+                int i = Array.FindIndex(evaluator.Lines, l => l.D == p.d && (double.IsNaN(l.Wave) || Math.Abs(2 * l.D * Math.Sin(p.XCalc / 360 * Math.PI) - l.Wave) < 1e-9 || evaluator.Lines.Count(m => m.D == p.d) == 1));
+                if (i < 0) continue;
+                p.XCalc = peaks[i].X;
+                p.peakFunction = peaks[i].Peak;
+            }
+            drawGraph(profile, crystalControl1.Crystal.Plane);
+        }
+
+        using var timer = new System.Windows.Forms.Timer { Interval = 100 };
+        timer.Tick += (_, _) => report();
+        Exception error = null;
+        foreach (var c in disabled) c.Enabled = false;
+        // Gandolfi のタブには停止ボタンが無いので、探索中だけ最適化ボタンの位置に置く
+        var (stopParent, stopBounds) = (buttonStop.Parent, buttonStop.Bounds);
+        if (evaluator.Gandolfi)
+        {
+            buttonStop.Parent = buttonOptimizeGandolfi.Parent;
+            buttonStop.Bounds = buttonOptimizeGandolfi.Bounds;
+            buttonStop.BringToFront();
+        }
+        buttonStop.Visible = true;
+        try
+        {
+            timer.Start();
+            await Task.Run(() =>
+            {
+                void prepare()
+                {
+                    if (!evaluator.NeedsPrepare(search.Best)) return;
+                    evaluator.Prepare(search.Best);
+                    search.Invalidate();
+                }
+                void polish()
+                {
+                    // 使う画素の範囲から離れたら、選び直して続ける
+                    for (int n = 0; n < 4; n++)
+                    {
+                        search.Polish(toLocal, fromLocal, localSteps, token: token);
+                        if (!evaluator.NeedsPrepare(search.Best)) break;
+                        prepare();
+                    }
+                }
+                prepare();
+                int still = 0;
+                for (cycle = 0; cycle < cycles && still < 3; cycle++)
+                {
+                    Interlocked.Exchange(ref done, 0);
+                    var before = search.BestScore;
+                    search.Cycle(token, () => Interlocked.Increment(ref done));
+                    prepare();
+                    if (cycle == 0) polish();
+                    Interlocked.Increment(ref finishedCycles);
+                    // ほとんど良くならない巡が 3 回続いたら、残りの巡は省く
+                    still = cycle > 0 && !(before - search.BestScore > Math.Abs(search.BestScore) * 1e-7) ? still + 1 : 0;
+                }
+                polish();
+            });
+        }
+        catch (OperationCanceledException) { }
+        catch (AggregateException ex) when (ex.InnerExceptions.All(i => i is OperationCanceledException)) { }
+        catch (Exception ex) { error = ex; }
+        finally
+        {
+            timer.Stop();
+            bool stopped = cancellation.IsCancellationRequested;
+            cancellation.Dispose();
+            cancellation = null;
+            foreach (var c in disabled) c.Enabled = true;
+            buttonStop.Visible = false;
+            (buttonStop.Parent, buttonStop.Bounds) = (stopParent, stopBounds);
+            buttonStop.BringToFront();
+            toolStripProgressBar1.Value = 0;
+
+            if (error != null)
+                MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else if (!double.IsFinite(search.BestScore))
+                toolStripStatusLabel1.Text = Crystallography.Localization.Loc(en: "Fitting failed for all candidates. The starting values were restored.", ja: "全候補でフィッティングに失敗しました。開始値に戻しました。", de: "Die Anpassung ist für alle Kandidaten fehlgeschlagen. Die Startwerte wurden wiederhergestellt.", fr: "L'ajustement a échoué pour tous les candidats. Les valeurs initiales ont été restaurées.", es: "El ajuste falló para todos los candidatos. Se restauraron los valores iniciales.", pt: "O ajuste falhou para todos os candidatos. Os valores iniciais foram restaurados.", it: "Il fitting è fallito per tutti i candidati. I valori iniziali sono stati ripristinati.", ru: "Подгонка не удалась ни для одного кандидата. Начальные значения восстановлены.", zhHans: "所有候选的拟合均失败。已恢复初始值。", zhHant: "所有候選的擬合均失敗。已恢復初始值。", ko: "모든 후보에서 피팅에 실패했습니다. 시작값으로 되돌렸습니다.");
+            else
+            {
+                report();
+                toolStripProgressBar1.Value = 0;
+                var property = FormMain.FormProperty;
+                var skipEvent = property.SkipEvent;
+                property.SkipEvent = true;
+                try { write(search.Best); }
+                finally { property.SkipEvent = skipEvent; }
+                property.ApplyDetectorParameters(refreshPolarization: true);
+                draw(search.Best);
+                toolStripStatusLabel1.Text = string.Format(stopped
+                    ? Crystallography.Localization.Loc(en: "Stopped. The best values so far were adopted. Total time: {0} sec.", ja: "停止しました。それまでの最良の値を採用しました。合計時間: {0} 秒.", de: "Angehalten. Die bisher besten Werte wurden übernommen. Gesamtzeit: {0} Sek.", fr: "Arrêté. Les meilleures valeurs obtenues ont été adoptées. Temps total : {0} s.", es: "Detenido. Se adoptaron los mejores valores obtenidos. Tiempo total: {0} seg.", pt: "Parado. Os melhores valores obtidos foram adotados. Tempo total: {0} seg.", it: "Interrotto. Sono stati adottati i migliori valori ottenuti. Tempo totale: {0} sec.", ru: "Остановлено. Приняты лучшие найденные значения. Общее время: {0} с.", zhHans: "已停止。已采用目前为止的最佳值。总耗时：{0} 秒。", zhHant: "已停止。已採用目前為止的最佳值。總時間: {0} 秒。", ko: "중지했습니다. 지금까지의 최적값을 채택했습니다. 총 시간: {0} 초.")
+                    : Crystallography.Localization.Loc(en: "Complete! Total time: {0} sec.", ja: "完了! 合計時間: {0} 秒.", de: "Fertig! Gesamtzeit: {0} Sek.", fr: "Terminé ! Temps total : {0} s.", es: "¡Completado! Tiempo total: {0} seg.", pt: "Concluído! Tempo total: {0} seg.", it: "Completato! Tempo totale: {0} sec.", ru: "Готово! Общее время: {0} с.", zhHans: "完成！总耗时：{0} 秒。", zhHant: "完成！總時間: {0} 秒。", ko: "완료! 총 시간: {0} sec."), (sw.ElapsedMilliseconds / 1000.0).ToString("f1"));
+            }
+        }
+    }
+    #endregion
+
+    #region 261130Cl 変更前 (候補ごとに数値欄を書き換え、画面の更新・マスクの計算・積分・フィットを 1 候補ずつ行っていた)
+#if false
     bool stopFlag = false;
     private void buttonStop_Click(object sender, EventArgs e)
     {
@@ -680,46 +1002,6 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
             return twoThetaDeviation * ratio;// + 100 / height;// + 1 / hkWidth;
         }
     }
-    private static double evaluatePeakHeight(Profile profile, List<Plane> planes)
-    {
-        double height = 0;
-        for (int i = 0; i < planes.Count; i++)
-        {
-            var targetRange = profile.Pt.Where(p => Math.Abs(p.X - planes[i].XCalc) < 0.5);
-            double topHeight = targetRange.Max(p => p.Y);
-            height += topHeight;
-        }
-        return 1 / height;
-    }
-
-
-    private void checkBoxDistance_CheckedChanged(object sender, EventArgs e)
-    {
-        numericBoxCameraLengthRange.Enabled = numericBoxCameraLengthStep.Enabled = checkBoxCameraLength.Checked;
-        numericBoxWaveLengthRange.Enabled = numericBoxWaveLengthStep.Enabled = checkBoxWaveLength.Checked;
-        numericBoxTauRange.Enabled = numericBoxTauStep.Enabled = checkBoxTau.Checked;
-        numericBoxPhiRange.Enabled = numericBoxPhiStep.Enabled = checkBoxPhi.Checked;
-        numericBoxFootPointXRange.Enabled = numericBoxPointXStep.Enabled = checkBoxPointX.Checked;
-        numericBoxFootPointYRange.Enabled = numericBoxPointYStep.Enabled = checkBoxPointY.Checked;
-
-    }
-
-    private void FormOptimizeSaclaEH5Parameter_VisibleChanged(object sender, EventArgs e)
-    {
-        if (FormMain.IsFlatPanelMode)
-        {
-            Crystal c = new Crystal((0.407825, 0.407825, 0.407825, Math.PI / 2, Math.PI / 2, Math.PI / 2), 523, "Au", Color.Violet);
-            c.AddAtoms(new Atoms("Au", 79, 0, 0, [1], 523, new Vector3D(0, 0, 0), 1, new DiffuseScatteringFactor()));
-            crystalControl1.Crystal = c;
-            tabControl1.SelectedIndex = 0;
-        }
-        else
-        {
-            crystalControl1.Crystal = new Crystal((0.5411102, 0.5411102, 0.5411102, Math.PI / 2, Math.PI / 2, Math.PI / 2), 523, "CeO2", Color.Violet);
-            tabControl1.SelectedIndex = 1;
-        }
-
-    }
 
     // 261130Cl 追加: 探索の途中の条件で、メイン画面の切り開き画像を作り直さない
     private void buttonOptimizeGandolfi_Click(object sender, EventArgs e)
@@ -923,10 +1205,53 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
         Fitting(finalProfile, crystal.Plane);
         drawGraph(finalProfile, crystal.Plane);
     }
+#endif
+    #endregion
+
+    private static double evaluatePeakHeight(Profile profile, List<Plane> planes)
+    {
+        double height = 0;
+        for (int i = 0; i < planes.Count; i++)
+        {
+            var targetRange = profile.Pt.Where(p => Math.Abs(p.X - planes[i].XCalc) < 0.5);
+            double topHeight = targetRange.Max(p => p.Y);
+            height += topHeight;
+        }
+        return 1 / height;
+    }
+
+
+    private void checkBoxDistance_CheckedChanged(object sender, EventArgs e)
+    {
+        numericBoxCameraLengthRange.Enabled = numericBoxCameraLengthStep.Enabled = checkBoxCameraLength.Checked;
+        numericBoxWaveLengthRange.Enabled = numericBoxWaveLengthStep.Enabled = checkBoxWaveLength.Checked;
+        numericBoxTauRange.Enabled = numericBoxTauStep.Enabled = checkBoxTau.Checked;
+        numericBoxPhiRange.Enabled = numericBoxPhiStep.Enabled = checkBoxPhi.Checked;
+        numericBoxFootPointXRange.Enabled = numericBoxPointXStep.Enabled = checkBoxPointX.Checked;
+        numericBoxFootPointYRange.Enabled = numericBoxPointYStep.Enabled = checkBoxPointY.Checked;
+
+    }
+
+    private void FormOptimizeSaclaEH5Parameter_VisibleChanged(object sender, EventArgs e)
+    {
+        if (FormMain.IsFlatPanelMode)
+        {
+            Crystal c = new Crystal((0.407825, 0.407825, 0.407825, Math.PI / 2, Math.PI / 2, Math.PI / 2), 523, "Au", Color.Violet);
+            c.AddAtoms(new Atoms("Au", 79, 0, 0, [1], 523, new Vector3D(0, 0, 0), 1, new DiffuseScatteringFactor()));
+            crystalControl1.Crystal = c;
+            tabControl1.SelectedIndex = 0;
+        }
+        else
+        {
+            crystalControl1.Crystal = new Crystal((0.5411102, 0.5411102, 0.5411102, Math.PI / 2, Math.PI / 2, Math.PI / 2), 523, "CeO2", Color.Violet);
+            tabControl1.SelectedIndex = 1;
+        }
+
+    }
 
     private bool graphControl1_MouseDoubleClick2(PointD pt)
     {
-        if (tabControl1.SelectedIndex == 1)
+        if (tabControl1.SelectedIndex == 1 || IsSearching) // 261130Cl 変更: 探索中は回折線を消さない
             return false;
 
 
@@ -973,7 +1298,7 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
 
     private void radioButtonStandard_CheckedChanged(object sender, EventArgs e)
     {
-        if (!(sender as RadioButton).Checked)
+        if (!(sender as RadioButton).Checked || IsSearching) // 261130Cl 変更
             return;
         var name = (sender as RadioButton).Name;
         Crystal crystal;
@@ -1059,6 +1384,7 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
 
     private void numericBoxFittingRange_ValueChanged(object sender, EventArgs e)
     {
+        if (IsSearching) return; // 261130Cl 追加
         getProfile();
     }
 }

@@ -41,7 +41,7 @@ When geometric optimization struggles to converge, search the camera length, cen
 2. Roughly align the center position in the main form (Find Center helps).
 3. Choose the items to optimize, and enter the step width **Initial step** (centered on the current value) and the number of steps on each side (**Search range**). For a flat detector, the pixel size is not a search target. See [Find Parameter (brute force)](6-find-parameter.md) for numerical examples.
 4. Setting **Integral Region** to a slit (Rectangle) mode with a narrow band width helps suppress noise.
-5. Start the search with **Optimize**. In each cycle, the combination with the smallest evaluation value R is adopted and written to the main-form parameters automatically.
+5. Start the search with **Optimize**. When it finishes, the parameters with the smallest evaluation value R are written to the main form automatically.
 
 ## Automated processing (Auto Procedure)
 

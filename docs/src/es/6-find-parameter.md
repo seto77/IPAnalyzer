@@ -50,10 +50,10 @@ Cuando los números de pruebas de los parámetros son N1, N2, N3, …, el númer
 
 Durante la calibración se muestra una pantalla de estado como la anterior.
 
-- **Cycle**: el número del ciclo actual. Al terminar un ciclo, el mejor conjunto de parámetros encontrado en él pasa a ser el punto de partida del ciclo siguiente. Si los mejores parámetros son idénticos a los del inicio del ciclo, el paso se reduce al siguiente valor menor de la serie predefinida (1, 1.3, 1.8, 2.4, 3.2, 4.2, 5.6, 7.5 × 10ⁿ) para el ciclo siguiente (p. ej., 0,05 mm → 0,042 mm).
+- **Cycle**: el número del ciclo actual. En cada ciclo se evalúan en paralelo todos los puntos de la cuadrícula alrededor de los mejores parámetros y, si el mejor punto se ha movido, la búsqueda continúa en la misma dirección. Después, el paso de cada parámetro se reduce a la mitad, salvo que su mejor valor estuviera en el borde del intervalo de búsqueda. Tras el primer ciclo y al final, los parámetros se ajustan finamente sin cuadrícula (φ y τ juntos, como un vector de inclinación). Si tres ciclos seguidos no aportan mejora, se omiten los restantes.
 - **Current best values**: los mejores parámetros en ese momento.
 - **Current steps**: el paso de cada parámetro en ese momento.
-- **No1, No2, …**: los 4 mejores valores de evaluación desde el inicio de la búsqueda (se muestran cuando se han reunido al menos cinco valores distintos). Bajan rápidamente al principio y convergen a medida que se acerca el óptimo.
+- **Score**: el mejor valor de evaluación R hasta el momento. El botón de detener termina la búsqueda y adopta los mejores parámetros obtenidos. Los ajustes de la ventana principal (intervalo de integración, máscara, etc.) no cambian durante la búsqueda.
 
 ## Valor de evaluación R
 
@@ -67,4 +67,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R disminuye a medida que las desviaciones de posición se hacen menores y los picos se hacen más altos (más agudos). La propia FWHM no se usa en la evaluación.
+R disminuye a medida que las desviaciones de posición se hacen menores y los picos se hacen más altos (más agudos). La propia FWHM no se usa en la evaluación. Una línea que no se puede ajustar (o cuya posición sale del intervalo de ajuste) se cuenta como si se desviara todo el intervalo de ajuste.

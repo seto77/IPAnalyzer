@@ -40,7 +40,7 @@ Cuando la optimización geométrica tiene dificultades para converger, busca de 
 2. Alinea aproximadamente la posición del centro en el formulario principal (**Buscar centro (Find Center)** ayuda).
 3. Elige los elementos que se van a optimizar e introduce la anchura de paso **Paso inicial (Initial step)** (centrada en el valor actual) y el número de pasos a cada lado (**Intervalo de búsqueda (Search range)**). Para un detector plano, el tamaño de píxel no es un objetivo de búsqueda. Véase [Buscar parámetros (fuerza bruta)](6-find-parameter.md) para ejemplos numéricos.
 4. Configurar **Región de integración (Integral Region)** en un modo de rendija (**Rectángulo (Rectangle)**) con un ancho de banda estrecho ayuda a suprimir el ruido.
-5. Inicia la búsqueda con **Optimizar (Optimize)**. En cada ciclo se adopta la combinación con el menor valor de evaluación R, que se escribe automáticamente en los parámetros del formulario principal.
+5. Inicia la búsqueda con **Optimizar (Optimize)**. Al terminar, los parámetros con el menor valor de evaluación R se escriben automáticamente en el formulario principal.
 
 ## Procesamiento automatizado (Procedimiento automático)
 

@@ -50,10 +50,10 @@ Sind die Versuchsanzahlen der Parameter N1, N2, N3, …, beträgt die Gesamtzahl
 
 Während der Kalibrierung wird eine Statusanzeige wie oben dargestellt.
 
-- **Cycle**: die aktuelle Zyklusnummer. Am Ende eines Zyklus wird der beste darin gefundene Parametersatz zum Ausgangspunkt des nächsten Zyklus. Ist der beste Parametersatz identisch mit dem zu Beginn des Zyklus, wird die Schrittweite für den nächsten Zyklus auf den nächstkleineren Wert der vorgegebenen Reihe (1, 1,3, 1,8, 2,4, 3,2, 4,2, 5,6, 7,5 × 10ⁿ) verringert (z. B. 0,05 mm → 0,042 mm).
+- **Cycle**: die aktuelle Zyklusnummer. In jedem Zyklus werden alle Gitterpunkte um die besten Parameter parallel bewertet; hat sich der beste Punkt bewegt, wird in derselben Richtung weitergesucht. Danach wird die Schrittweite jedes Parameters halbiert, sofern sein bester Wert nicht am Rand des Suchbereichs lag. Nach dem ersten Zyklus und am Ende folgt eine Feinabstimmung ohne Gitter (φ und τ gemeinsam als Neigungsvektor). Bringen drei Zyklen hintereinander keine Verbesserung, entfallen die übrigen.
 - **Current best values**: die zu diesem Zeitpunkt besten Parameter.
 - **Current steps**: die zu diesem Zeitpunkt gültige Schrittweite jedes Parameters.
-- **No1, No2, …**: die 4 besten Bewertungswerte seit Beginn der Suche (angezeigt, sobald mindestens fünf verschiedene Werte gesammelt wurden). Sie fallen anfangs schnell und konvergieren, wenn sich die Suche dem Optimum nähert.
+- **Score**: der bisher beste Bewertungswert R. Die Stopp-Schaltfläche beendet die Suche und übernimmt die bisher besten Parameter. Die Einstellungen im Hauptfenster (Integrationsbereich, Maske usw.) werden während der Suche nicht verändert.
 
 ## Bewertungswert R
 
@@ -67,4 +67,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R wird umso kleiner, je kleiner die Positionsabweichungen und je höher (schärfer) die Peaks sind. Die Halbwertsbreite (FWHM) selbst wird für die Bewertung nicht verwendet.
+R wird umso kleiner, je kleiner die Positionsabweichungen und je höher (schärfer) die Peaks sind. Die Halbwertsbreite (FWHM) selbst wird für die Bewertung nicht verwendet. Eine Linie, die nicht angepasst werden kann (oder deren Position den Anpassungsbereich verlässt), wird so gezählt, als wiche sie um den vollen Anpassungsbereich ab.

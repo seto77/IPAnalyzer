@@ -40,7 +40,7 @@ Konvergiert die geometrische Optimierung schlecht, durchsuchen Sie Kameralänge,
 2. Richten Sie die Zentrumsposition im Hauptformular grob aus (**Zentrum finden (Find Center)** hilft dabei).
 3. Wählen Sie die zu optimierenden Größen und geben Sie die Schrittweite **Anfangsschritt (Initial step)** (um den aktuellen Wert zentriert) und die Anzahl der Schritte auf jeder Seite (**Suchbereich (Search range)**) ein. Bei einem Flachdetektor ist die Pixelgröße kein Suchziel. Zahlenbeispiele finden Sie unter [Parameter finden (Brute Force)](6-find-parameter.md).
 4. Wird **Integralbereich (Integral Region)** auf einen Schlitzmodus (**Rechteck (Rectangle)**) mit schmaler Bandbreite gestellt, lässt sich das Rauschen unterdrücken.
-5. Starten Sie die Suche mit **Optimieren (Optimize)**. In jedem Zyklus wird die Kombination mit dem kleinsten Bewertungswert R übernommen und automatisch in die Parameter des Hauptformulars geschrieben.
+5. Starten Sie die Suche mit **Optimieren (Optimize)**. Nach Abschluss werden die Parameter mit dem kleinsten Bewertungswert R automatisch in das Hauptformular geschrieben.
 
 ## Automatisierte Verarbeitung (Automatische Prozedur)
 

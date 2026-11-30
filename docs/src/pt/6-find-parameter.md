@@ -50,10 +50,10 @@ Quando os números de tentativas dos parâmetros são N1, N2, N3, …, o número
 
 Durante a calibração, é exibida uma tela de status como a mostrada acima.
 
-- **Cycle**: o número do ciclo atual. Quando um ciclo termina, o melhor conjunto de parâmetros encontrado nele passa a ser o ponto de partida do ciclo seguinte. Se os melhores parâmetros forem idênticos aos do início do ciclo, o passo é reduzido, no ciclo seguinte, ao próximo valor menor da série predefinida (1, 1,3, 1,8, 2,4, 3,2, 4,2, 5,6, 7,5 × 10ⁿ) (por exemplo, 0,05 mm → 0,042 mm).
+- **Cycle**: o número do ciclo atual. Em cada ciclo, todos os pontos da grade em torno dos melhores parâmetros são avaliados em paralelo e, se o melhor ponto se moveu, a busca continua na mesma direção. Em seguida, o passo de cada parâmetro é reduzido à metade, a menos que o melhor valor estivesse na borda do intervalo de busca. Após o primeiro ciclo e no final, os parâmetros são ajustados finamente sem grade (φ e τ juntos, como um vetor de inclinação). Se três ciclos seguidos não trouxerem melhora, os restantes são omitidos.
 - **Current best values**: os melhores parâmetros naquele momento.
 - **Current steps**: o passo de cada parâmetro naquele momento.
-- **No1, No2, …**: os 4 melhores valores de avaliação desde o início da busca (exibidos depois que pelo menos cinco valores diferentes tiverem sido coletados). Eles caem rapidamente no início e convergem à medida que o ótimo se aproxima.
+- **Score**: o melhor valor de avaliação R até o momento. O botão de parada encerra a busca e adota os melhores parâmetros obtidos. As configurações da janela principal (intervalo de integração, máscara etc.) não são alteradas durante a busca.
 
 ## Valor de avaliação R
 
@@ -67,4 +67,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R diminui à medida que os desvios de posição diminuem e os picos ficam mais altos (mais estreitos). A própria FWHM não é usada na avaliação.
+R diminui à medida que os desvios de posição diminuem e os picos ficam mais altos (mais estreitos). A própria FWHM não é usada na avaliação. Uma linha que não pode ser ajustada (ou cuja posição sai do intervalo de ajuste) é contada como se desviasse de todo o intervalo de ajuste.

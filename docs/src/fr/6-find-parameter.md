@@ -50,10 +50,10 @@ Lorsque les nombres d'essais des paramètres sont N1, N2, N3, …, le nombre tot
 
 Pendant la calibration, un écran d'état comme celui ci-dessus est affiché.
 
-- **Cycle** : le numéro du cycle en cours. À la fin d'un cycle, le meilleur jeu de paramètres trouvé devient le point de départ du cycle suivant. Si les meilleurs paramètres sont identiques à ceux du début du cycle, le pas est réduit à la valeur immédiatement inférieure de la série prédéfinie (1, 1.3, 1.8, 2.4, 3.2, 4.2, 5.6, 7.5 × 10ⁿ) pour le cycle suivant (par ex. 0,05 mm → 0,042 mm).
+- **Cycle** : le numéro du cycle en cours. À chaque cycle, tous les points de la grille autour des meilleurs paramètres sont évalués en parallèle ; si le meilleur point s'est déplacé, la recherche se poursuit dans la même direction. Le pas de chaque paramètre est ensuite divisé par deux, sauf si sa meilleure valeur se trouvait au bord de la plage de recherche. Après le premier cycle et à la fin, les paramètres sont ajustés finement sans grille (φ et τ ensemble, comme un vecteur d'inclinaison). Après trois cycles consécutifs sans amélioration, les cycles restants sont omis.
 - **Current best values** : les meilleurs paramètres à cet instant.
 - **Current steps** : le pas de chaque paramètre à cet instant.
-- **No1, No2, …** : les 4 meilleures valeurs d'évaluation depuis le début de la recherche (affichées dès qu'au moins cinq valeurs différentes ont été recueillies). Elles diminuent rapidement au début puis convergent à l'approche de l'optimum.
+- **Score** : la meilleure valeur d'évaluation R obtenue jusqu'ici. Le bouton d'arrêt met fin à la recherche et adopte les meilleurs paramètres obtenus. Les réglages de la fenêtre principale (plage d'intégration, masque, etc.) ne sont pas modifiés pendant la recherche.
 
 ## Valeur d'évaluation R
 
@@ -67,4 +67,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R diminue à mesure que les écarts de position diminuent et que les pics deviennent plus hauts (plus fins). La largeur à mi-hauteur (FWHM) elle-même n'est pas utilisée dans l'évaluation.
+R diminue à mesure que les écarts de position diminuent et que les pics deviennent plus hauts (plus fins). La largeur à mi-hauteur (FWHM) elle-même n'est pas utilisée dans l'évaluation. Une raie qui ne peut pas être ajustée (ou dont la position sort de la plage d'ajustement) est comptée comme si elle s'écartait de toute la plage d'ajustement.

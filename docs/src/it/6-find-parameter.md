@@ -50,10 +50,10 @@ Quando i numeri di prove dei parametri sono N1, N2, N3, …, il numero totale di
 
 Durante la calibrazione viene mostrata una schermata di stato come quella sopra.
 
-- **Cycle**: il numero del ciclo corrente. Al termine di un ciclo, il miglior insieme di parametri trovato in esso diventa il punto di partenza del ciclo successivo. Se i parametri migliori sono identici a quelli all'inizio del ciclo, per il ciclo successivo il passo viene ridotto al valore immediatamente inferiore della serie predefinita (1, 1.3, 1.8, 2.4, 3.2, 4.2, 5.6, 7.5 × 10ⁿ) (ad es. 0,05 mm → 0,042 mm).
+- **Cycle**: il numero del ciclo corrente. In ogni ciclo tutti i punti della griglia attorno ai parametri migliori vengono valutati in parallelo e, se il punto migliore si è spostato, la ricerca prosegue nella stessa direzione. Poi il passo di ciascun parametro viene dimezzato, a meno che il suo valore migliore non fosse al bordo dell'intervallo di ricerca. Dopo il primo ciclo e alla fine i parametri vengono affinati senza griglia (φ e τ insieme, come vettore di inclinazione). Se tre cicli consecutivi non portano miglioramenti, quelli rimanenti vengono saltati.
 - **Current best values**: i parametri migliori in quel momento.
 - **Current steps**: il passo di ciascun parametro in quel momento.
-- **No1, No2, …**: i 4 migliori valori di valutazione dall'inizio della ricerca (mostrati quando sono stati raccolti almeno cinque valori diversi). Calano rapidamente all'inizio e convergono man mano che ci si avvicina all'ottimo.
+- **Score**: il miglior valore di valutazione R finora. Il pulsante di arresto termina la ricerca e adotta i migliori parametri ottenuti. Le impostazioni della finestra principale (intervallo di integrazione, maschera, ecc.) non vengono modificate durante la ricerca.
 
 ## Valore di valutazione R
 
@@ -67,4 +67,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R diventa più piccolo quanto più piccole sono le deviazioni di posizione e quanto più alti (stretti) sono i picchi. La FWHM in sé non viene usata nella valutazione.
+R diventa più piccolo quanto più piccole sono le deviazioni di posizione e quanto più alti (stretti) sono i picchi. La FWHM in sé non viene usata nella valutazione. Una linea che non può essere adattata (o la cui posizione esce dall'intervallo di fitting) viene contata come se deviasse dell'intero intervallo di fitting.

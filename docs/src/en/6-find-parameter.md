@@ -51,10 +51,10 @@ When the trial counts of the parameters are N1, N2, N3, …, the total number of
 
 During calibration, a status screen like the one above is shown.
 
-- **Cycle**: the current cycle number. When a cycle finishes, the best parameter set found in it becomes the starting point of the next cycle. If the best parameters are identical to those at the start of the cycle, the step is reduced to the next smaller value of the preset series (1, 1.3, 1.8, 2.4, 3.2, 4.2, 5.6, 7.5 × 10ⁿ) for the next cycle (e.g. 0.05 mm → 0.042 mm).
+- **Cycle**: the current cycle number. In each cycle, all grid points around the best parameters are evaluated in parallel, and if the best point moved, the search continues in the same direction. The step of each parameter is then halved unless its best value was at the edge of the search range. After the first cycle and at the end, the parameters are fine-tuned without the grid (φ and τ together as a tilt vector). The remaining cycles are skipped when three cycles in a row bring no improvement.
 - **Current best values**: the best parameters at that moment.
 - **Current steps**: the step of each parameter at that moment.
-- **No1, No2, …**: the top 4 evaluation values since the search started (shown once at least five different values have been collected). They drop quickly at first and converge as the optimum is approached.
+- **Score**: the best evaluation value R so far. Pressing the stop button ends the search and adopts the best parameters so far. The window and the main form settings (integration range, mask, etc.) are not changed during the search.
 
 ## Evaluation value R
 
@@ -68,4 +68,4 @@ $$
 R = 1000\left[\sum_i \left(2\theta_{\mathrm{calc},i} - 2\theta_{\mathrm{fit},i}\right)^2 + \frac{W}{\sum_i H_i}\right]
 $$
 
-R becomes smaller as the position deviations become smaller and the peaks become higher (sharper). The FWHM itself is not used in the evaluation.
+R becomes smaller as the position deviations become smaller and the peaks become higher (sharper). The FWHM itself is not used in the evaluation. A line that cannot be fitted (or whose fitted position leaves the fitting range) is counted as if it deviated by the full fitting range.

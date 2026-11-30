@@ -40,7 +40,7 @@ Quando a otimização geométrica tem dificuldade em convergir, faça uma busca 
 2. Alinhe aproximadamente a posição do centro no formulário principal (**Localizar centro (Find Center)** ajuda).
 3. Escolha os itens a otimizar e digite a largura do passo **Passo inicial (Initial step)** (centrada no valor atual) e o número de passos de cada lado (**Intervalo de busca (Search range)**). Para um detector plano, o tamanho do pixel não é alvo da busca. Veja [Encontrar parâmetros (força bruta)](6-find-parameter.md) para exemplos numéricos.
 4. Definir a **Região de integração (Integral Region)** no modo fenda (**Retângulo (Rectangle)**) com uma largura de banda estreita ajuda a suprimir o ruído.
-5. Inicie a busca com **Otimizar (Optimize)**. Em cada ciclo, a combinação com o menor valor de avaliação R é adotada e gravada automaticamente nos parâmetros do formulário principal.
+5. Inicie a busca com **Otimizar (Optimize)**. Ao terminar, os parâmetros com o menor valor de avaliação R são gravados automaticamente no formulário principal.
 
 ## Processamento automático (Auto Procedure)
 

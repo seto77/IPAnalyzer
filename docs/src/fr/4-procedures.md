@@ -40,7 +40,7 @@ Lorsque l'optimisation géométrique converge difficilement, recherchez de faço
 2. Alignez grossièrement la position du centre dans la fenêtre principale (Trouver le centre (Find Center) est utile).
 3. Choisissez les éléments à optimiser, et saisissez le pas **Pas initial (Initial step)** (centré sur la valeur actuelle) et le nombre de pas de chaque côté (**Plage de recherche (Search range)**). Pour un détecteur plan, la taille de pixel n'est pas une cible de la recherche. Voir [Recherche de paramètres (force brute)](6-find-parameter.md) pour des exemples numériques.
 4. Régler **Région d'intégration (Integral Region)** en mode fente (**Rectangle**) avec une faible largeur de bande aide à réduire le bruit.
-5. Lancez la recherche avec **Optimiser (Optimize)**. À chaque cycle, la combinaison donnant la plus petite valeur d'évaluation R est retenue et écrite automatiquement dans les paramètres de la fenêtre principale.
+5. Lancez la recherche avec **Optimiser (Optimize)**. À la fin, les paramètres donnant la plus petite valeur d'évaluation R sont écrits automatiquement dans la fenêtre principale.
 
 ## Traitement automatisé (Procédure auto.)
 
