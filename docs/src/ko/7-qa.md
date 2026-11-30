@@ -118,7 +118,7 @@ S/N 비는 어느 쪽이든 같습니다. **합산 (Summation)** 은 오차를 �
 
 ### 방위각마다 (섹터마다) 적분하고 싶다
 
-**프로파일 가져오기 (Get Profile)** 드롭다운의 **방위각 분할 분석 (Azimuthal Division Analysis)** 을 켜고, **분할 개수 (Number of divisions)** 를 설정한 뒤 적분하십시오. 전체 프로파일 (이름이 `-whole` 로 끝남) 과 섹터마다의 프로파일 (`-000`, `-010`, … 처럼 시작 각도가 덧붙음) 이 만들어집니다. 이 기능은 **동심 적분 (산란각 분산) (Concentric integration (scattering angle dispersive))** 이고 가로축이 **각도 (Angle)** (2θ) 일 때만 동작합니다. 방사 적분이나 d-간격 가로축에서는 경고가 표시되고 아무것도 실행되지 않습니다. 분할 수가 너무 많으면 PDIndexer 로 보내는 데이터가 너무 커질 수 있습니다.
+**프로파일 가져오기 (Get Profile)** 드롭다운의 **방위각 분할 분석 (Azimuthal Division Analysis)** 을 켜고, **분할 개수 (Number of divisions)** 를 설정한 뒤 적분하십시오. 전체 프로파일 (이름이 `-whole` 로 끝남) 과 섹터마다의 프로파일 (`-000`, `-010`, … 처럼 중심 χ 가 덧붙음) 이 만들어집니다. 이 기능은 **동심 적분 (산란각 분산) (Concentric integration (scattering angle dispersive))** 이고 가로축이 **각도 (Angle)** (2θ) 일 때만 동작합니다. 방사 적분이나 d-간격 가로축에서는 경고가 표시되고 아무것도 실행되지 않습니다. 분할 수가 너무 많으면 PDIndexer 로 보내는 데이터가 너무 커질 수 있습니다.
 
 ### 2θ 와 방위각 χ 의 2차원 맵 (펼친 이미지) 을 원한다
 

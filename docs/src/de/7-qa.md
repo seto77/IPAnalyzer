@@ -118,7 +118,7 @@ Das Signal-Rausch-Verhältnis ist in beiden Fällen gleich. **Summierung (Summat
 
 ### Ich möchte für jeden Azimut (jeden Sektor) integrieren
 
-Schalten Sie **Azimutale Unterteilungsanalyse (Azimuthal Division Analysis)** im Dropdown-Menü von **Profil abrufen (Get Profile)** ein, stellen Sie **Anzahl der Unterteilungen (Number of divisions)** ein und integrieren Sie. Es entstehen ein Gesamtprofil (Name endet auf `-whole`) und je ein Profil pro Sektor (mit angehängtem Startwinkel, etwa `-000`, `-010`, …). Dies funktioniert nur mit **Konzentrische Integration (streuwinkeldispersiv) (Concentric integration (scattering angle dispersive))** und der Achse **Winkel (Angle)** (2θ); bei radialer Integration oder einer d-Wert-Achse erscheint eine Warnung und es wird nichts ausgeführt. Bei zu vielen Unterteilungen können die an PDIndexer gesendeten Daten zu groß werden.
+Schalten Sie **Azimutale Unterteilungsanalyse (Azimuthal Division Analysis)** im Dropdown-Menü von **Profil abrufen (Get Profile)** ein, stellen Sie **Anzahl der Unterteilungen (Number of divisions)** ein und integrieren Sie. Es entstehen ein Gesamtprofil (Name endet auf `-whole`) und je ein Profil pro Sektor (mit angehängtem mittlerem χ, etwa `-000`, `-010`, …). Dies funktioniert nur mit **Konzentrische Integration (streuwinkeldispersiv) (Concentric integration (scattering angle dispersive))** und der Achse **Winkel (Angle)** (2θ); bei radialer Integration oder einer d-Wert-Achse erscheint eine Warnung und es wird nichts ausgeführt. Bei zu vielen Unterteilungen können die an PDIndexer gesendeten Daten zu groß werden.
 
 ### Ich möchte eine zweidimensionale Karte aus 2θ und Azimut χ (abgewickeltes Bild)
 

@@ -118,7 +118,7 @@ PIP 的 (β, Φ) 換算為 IPAnalyzer 的 (φ, τ) = (270° − β, Φ)。定義
 
 ### 想依各方位角（各扇形）進行積分
 
-開啟 **取得圖譜 (Get Profile)** 下拉選單中的 **方位角分割分析 (Azimuthal Division Analysis)**，設定 **分割數 (Number of divisions)** 後進行積分。會產生一條整體曲線（名稱以 `-whole` 結尾），以及每個扇形各一條曲線（附加起始角度，如 `-000`、`-010`、…）。此功能僅在 **同心積分 (散射角色散) (Concentric integration (scattering angle dispersive))** 且橫軸為 **角度 (Angle)**（2θ）時可用；若為徑向積分或橫軸為 d 間距，會顯示警告且不執行。分割數過多時，傳送至 PDIndexer 的資料可能會過大。
+開啟 **取得圖譜 (Get Profile)** 下拉選單中的 **方位角分割分析 (Azimuthal Division Analysis)**，設定 **分割數 (Number of divisions)** 後進行積分。會產生一條整體曲線（名稱以 `-whole` 結尾），以及每個扇形各一條曲線（附加中心 χ，如 `-000`、`-010`、…）。此功能僅在 **同心積分 (散射角色散) (Concentric integration (scattering angle dispersive))** 且橫軸為 **角度 (Angle)**（2θ）時可用；若為徑向積分或橫軸為 d 間距，會顯示警告且不執行。分割數過多時，傳送至 PDIndexer 的資料可能會過大。
 
 ### 想取得 2θ 與方位角 χ 的二維對應圖（展開影像）
 

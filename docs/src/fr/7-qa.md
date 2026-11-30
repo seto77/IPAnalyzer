@@ -118,7 +118,7 @@ Le rapport S/B est le même dans les deux cas. **Sommation (Summation)** donne u
 
 ### Je veux intégrer pour chaque azimut (chaque secteur)
 
-Activez **Analyse par division azimutale (Azimuthal Division Analysis)** dans le menu déroulant de **Obtenir le profil (Get Profile)**, réglez **Nombre de divisions (Number of divisions)** et intégrez. Un profil global (nom se terminant par `-whole`) et un profil par secteur (avec l'angle de début ajouté, comme `-000`, `-010`, …) sont créés. Cela ne fonctionne qu'avec **Intégration concentrique (dispersive en angle de diffusion) (Concentric integration (scattering angle dispersive))** et l'axe **Angle** (2θ) ; avec l'intégration radiale ou un axe en distance interréticulaire, un avertissement s'affiche et rien n'est exécuté. Avec trop de divisions, les données envoyées à PDIndexer peuvent devenir trop volumineuses.
+Activez **Analyse par division azimutale (Azimuthal Division Analysis)** dans le menu déroulant de **Obtenir le profil (Get Profile)**, réglez **Nombre de divisions (Number of divisions)** et intégrez. Un profil global (nom se terminant par `-whole`) et un profil par secteur (avec le χ central ajouté, comme `-000`, `-010`, …) sont créés. Cela ne fonctionne qu'avec **Intégration concentrique (dispersive en angle de diffusion) (Concentric integration (scattering angle dispersive))** et l'axe **Angle** (2θ) ; avec l'intégration radiale ou un axe en distance interréticulaire, un avertissement s'affiche et rien n'est exécuté. Avec trop de divisions, les données envoyées à PDIndexer peuvent devenir trop volumineuses.
 
 ### Je veux une carte bidimensionnelle de 2θ et de l'azimut χ (image déroulée)
 

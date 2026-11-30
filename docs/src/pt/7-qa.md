@@ -118,7 +118,7 @@ A relação S/N é a mesma nos dois casos. **Soma (Summation)** dá uma estimati
 
 ### Quero integrar para cada azimute (cada setor)
 
-Ative **Análise de divisão azimutal (Azimuthal Division Analysis)** no menu suspenso de **Obter perfil (Get Profile)**, defina o **Número de divisões (Number of divisions)** e integre. São criados um perfil completo (nome terminado em `-whole`) e um perfil por setor (com o ângulo inicial acrescentado, como `-000`, `-010`, …). Isso só funciona com **Integração concêntrica (dispersiva em ângulo de espalhamento) (Concentric integration (scattering angle dispersive))** e o eixo **Ângulo (Angle)** (2θ); com a integração radial ou um eixo em distância d, é exibido um aviso e nada é executado. Com divisões demais, os dados enviados ao PDIndexer podem ficar grandes demais.
+Ative **Análise de divisão azimutal (Azimuthal Division Analysis)** no menu suspenso de **Obter perfil (Get Profile)**, defina o **Número de divisões (Number of divisions)** e integre. São criados um perfil completo (nome terminado em `-whole`) e um perfil por setor (com o χ central acrescentado, como `-000`, `-010`, …). Isso só funciona com **Integração concêntrica (dispersiva em ângulo de espalhamento) (Concentric integration (scattering angle dispersive))** e o eixo **Ângulo (Angle)** (2θ); com a integração radial ou um eixo em distância d, é exibido um aviso e nada é executado. Com divisões demais, os dados enviados ao PDIndexer podem ficar grandes demais.
 
 ### Quero um mapa bidimensional de 2θ e do azimute χ (imagem desenrolada)
 

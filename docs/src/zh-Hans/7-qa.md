@@ -118,7 +118,7 @@ PIP 的 (β, Φ) 换算为 IPAnalyzer 的 (φ, τ) = (270° − β, Φ)。定义
 
 ### 想按方位角（按扇区）进行积分
 
-打开 **获取图谱 (Get Profile)** 下拉菜单中的 **方位角分割分析 (Azimuthal Division Analysis)**，设置 **分割数 (Number of divisions)**，然后进行积分。会生成一条整体谱线（名称以 `-whole` 结尾）以及每个扇区各一条谱线（附加起始角度，如 `-000`、`-010`、…）。此功能仅适用于 **同心积分 (散射角色散) (Concentric integration (scattering angle dispersive))** 且横轴为 **角度 (Angle)** (2θ) 的情况；使用径向积分或 d 间距横轴时会显示警告且不执行。分割数过多时，发送到 PDIndexer 的数据可能会过大。
+打开 **获取图谱 (Get Profile)** 下拉菜单中的 **方位角分割分析 (Azimuthal Division Analysis)**，设置 **分割数 (Number of divisions)**，然后进行积分。会生成一条整体谱线（名称以 `-whole` 结尾）以及每个扇区各一条谱线（附加中心 χ，如 `-000`、`-010`、…）。此功能仅适用于 **同心积分 (散射角色散) (Concentric integration (scattering angle dispersive))** 且横轴为 **角度 (Angle)** (2θ) 的情况；使用径向积分或 d 间距横轴时会显示警告且不执行。分割数过多时，发送到 PDIndexer 的数据可能会过大。
 
 ### 想要 2θ 与方位角 χ 的二维图（展开图像）
 

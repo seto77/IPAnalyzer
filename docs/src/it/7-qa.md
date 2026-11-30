@@ -118,7 +118,7 @@ Il rapporto S/N è lo stesso in entrambi i casi. **Sommatoria (Summation)** dà 
 
 ### Voglio integrare per ciascun azimut (ciascun settore)
 
-Attivare **Analisi a divisione azimutale (Azimuthal Division Analysis)** nel menu a discesa di **Ottieni profilo (Get Profile)**, impostare **Numero di divisioni (Number of divisions)** e integrare. Vengono creati un profilo complessivo (nome che termina con `-whole`) e un profilo per ciascun settore (con l'angolo iniziale aggiunto, come `-000`, `-010`, …). Funziona solo con **Integrazione concentrica (dispersiva nell'angolo di scattering) (Concentric integration (scattering angle dispersive))** e l'asse **Angolo (Angle)** (2θ); con l'integrazione radiale o con l'asse in distanza d viene mostrato un avviso e non viene eseguito nulla. Con troppe divisioni, i dati inviati a PDIndexer possono diventare troppo grandi.
+Attivare **Analisi a divisione azimutale (Azimuthal Division Analysis)** nel menu a discesa di **Ottieni profilo (Get Profile)**, impostare **Numero di divisioni (Number of divisions)** e integrare. Vengono creati un profilo complessivo (nome che termina con `-whole`) e un profilo per ciascun settore (con il χ centrale aggiunto, come `-000`, `-010`, …). Funziona solo con **Integrazione concentrica (dispersiva nell'angolo di scattering) (Concentric integration (scattering angle dispersive))** e l'asse **Angolo (Angle)** (2θ); con l'integrazione radiale o con l'asse in distanza d viene mostrato un avviso e non viene eseguito nulla. Con troppe divisioni, i dati inviati a PDIndexer possono diventare troppo grandi.
 
 ### Voglio una mappa bidimensionale di 2θ e dell'azimut χ (immagine srotolata)
 
