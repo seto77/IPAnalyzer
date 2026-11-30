@@ -737,7 +737,18 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         try
         {
             var sample = GuiCapture.FindSampleImage();
-            if (sample != null) { ReadImage(sample); return true; }
+            //if (sample != null) { ReadImage(sample); return true; } // 261130Cl 変更前
+            // 261130Cl 変更: 明るさは Linear にし、ダイレクトスポットを画像の実際の中心に合わせる (レジストリの値のままだと、マニュアルの画像で中心が大きくずれていた)
+            if (sample != null)
+            {
+                ReadImage(sample);
+                comboBoxScale1.SelectedIndex = 1;
+                comboBoxScaleLine.SelectedIndex = 1; // 目盛線は粗く (未選択のままだと細かい角度のラベルが重なる)
+                if (System.IO.Path.GetFileName(sample).StartsWith("CeO2_変換前", StringComparison.Ordinal))
+                    FormProperty.DirectSpotPosition = new PointD(1025.98, 785.58); // CeO2 の 111 のリングに円を当てはめた値 (残差 0.13 px)
+                Application.DoEvents();
+                return true;
+            }
         }
         catch { /* サンプル画像が無い/読込失敗時は空のまま撮影する (最善努力) */ }
         return false;

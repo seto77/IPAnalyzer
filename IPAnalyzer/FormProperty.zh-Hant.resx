@@ -293,7 +293,7 @@
     <value>每次於所選目錄</value>
   </data>
   <data name="groupBox17.Text" xml:space="preserve">
-    <value>連續影像或方位角分割的儲存選項</value>
+    <value>儲存選項</value>
   </data>
   <data name="groupBox6.Text" xml:space="preserve">
     <value>參考影像設定</value>
@@ -354,7 +354,8 @@
     <value>底片距離</value>
   </data>
   <data name="label27.Text" xml:space="preserve">
-    <value>（用於連續影像或方位角分割）</value>
+    <value>（用於連續影像
+或方位角分割）</value>
     <comment>261124Cl 変更: 旧値はスプライン曲線の操作説明 ("(左/右鍵：新增/刪除點，  雙擊：設定遮罩)…") になっていた (保存オプション枠の補足ラベル。英語は "(for sequential image or azimuthal division)")</comment>
   </data>
   <data name="checkBoxOmitSpots.Text" xml:space="preserve">

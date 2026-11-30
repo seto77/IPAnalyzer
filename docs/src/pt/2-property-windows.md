@@ -69,7 +69,7 @@ Define as condições de mascaramento e de detecção de pontos (uma ampliação
 
 Define o salvamento e o envio após a integração.
 
-- **Salvar perfil (Save Profiles)**: escolha o destino em **Diretório a ser salvo (Directory to be saved)** (**No mesmo diretório da imagem (At the same directory of the image)** / **No diretório escolhido a cada vez (At the chosen directory each time)**) e o formato em **Formato de arquivo (File format)** (**PDI** / **CSV** / **TSV** / **GSAS**). A saída em GSAS só é possível para a integração concêntrica com eixo horizontal em 2θ. Em **Opção de salvamento para imagem sequencial ou divisão azimutal (Saving option)**, **Em um arquivo (exceto GSAS) (In one file (Excluding GSAS))** não grava o GSAS; nesse caso, escolha **Em arquivos separados (In separate files)**.
+- **Salvar perfil (Save Profiles)**: escolha o destino em **Diretório a ser salvo (Directory to be saved)** (**No mesmo diretório da imagem (At the same directory of the image)** / **No diretório escolhido a cada vez (At the chosen directory each time)**) e o formato em **Formato de arquivo (File format)** (**PDI** / **CSV** / **TSV** / **GSAS**). A saída em GSAS só é possível para a integração concêntrica com eixo horizontal em 2θ. Em **Salvamento (Saving option)**, **Em um arquivo (exceto GSAS) (In one file (Excluding GSAS))** não grava o GSAS; nesse caso, escolha **Em arquivos separados (In separate files)**.
 - **Enviar dados do perfil ao PDIndexer pela área de transferência (Send profile data to PDIndexer through Clipboard)**: envia o perfil, pela área de transferência, a uma instância do PDIndexer em execução.
 
 ![After "Get Profile" tab](../assets/cap-en-auto/FormProperty.tabControl.tabPageAfterGetProfile.png)

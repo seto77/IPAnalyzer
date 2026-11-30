@@ -69,7 +69,7 @@ $$
 
 设置积分之后的保存和发送。
 
-- **保存图谱 (Save Profiles)**：在 **保存目录 (Directory to be saved)** 中选择保存位置（**在图像所在的同一目录 (At the same directory of the image)** / **每次在所选目录 (At the chosen directory each time)**），并在 **文件格式 (File format)** 中选择格式（**PDI** / **CSV** / **TSV** / **GSAS**）。只有横轴为 2θ 的同心积分才能输出 GSAS。在 **连续图像或方位角分割的保存选项 (Saving option)** 中，**保存为单个文件 (GSAS 除外) (In one file (Excluding GSAS))** 不会写出 GSAS；请改为选择 **保存为多个文件 (In separate files)**。
+- **保存图谱 (Save Profiles)**：在 **保存目录 (Directory to be saved)** 中选择保存位置（**在图像所在的同一目录 (At the same directory of the image)** / **每次在所选目录 (At the chosen directory each time)**），并在 **文件格式 (File format)** 中选择格式（**PDI** / **CSV** / **TSV** / **GSAS**）。只有横轴为 2θ 的同心积分才能输出 GSAS。在 **保存选项 (Saving option)** 中，**保存为单个文件 (GSAS 除外) (In one file (Excluding GSAS))** 不会写出 GSAS；请改为选择 **保存为多个文件 (In separate files)**。
 - **通过剪贴板将图谱数据发送至 PDIndexer (Send profile data to PDIndexer through Clipboard)**：通过剪贴板将谱线发送到正在运行的 PDIndexer。
 
 ![After "Get Profile" tab](../assets/cap-en-auto/FormProperty.tabControl.tabPageAfterGetProfile.png)

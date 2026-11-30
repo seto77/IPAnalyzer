@@ -293,7 +293,7 @@
     <value>No diretório escolhido a cada vez</value>
   </data>
   <data name="groupBox17.Text" xml:space="preserve">
-    <value>Opção de salvamento para imagem sequencial ou divisão azimutal</value>
+    <value>Salvamento</value>
   </data>
   <data name="groupBox6.Text" xml:space="preserve">
     <value>Configuração da imagem de referência</value>
@@ -354,7 +354,8 @@
     <value>Distância do filme</value>
   </data>
   <data name="label27.Text" xml:space="preserve">
-    <value>(para imagem sequencial ou divisão azimutal)</value>
+    <value>(para imagem sequencial
+ou divisão azimutal)</value>
     <comment>261124Cl 変更: 旧値はスプライン曲線の操作説明 ("(clique E/D: adicionar/excluir pontos,  …") になっていた (保存オプション枠の補足ラベル。英語は "(for sequential image or azimuthal division)")</comment>
   </data>
   <data name="checkBoxOmitSpots.Text" xml:space="preserve">

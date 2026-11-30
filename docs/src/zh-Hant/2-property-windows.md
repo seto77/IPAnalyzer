@@ -69,7 +69,7 @@ $$
 
 設定積分之後的儲存與傳送。
 
-- **儲存圖譜 (Save Profiles)**：在 **儲存目錄 (Directory to be saved)** 中選擇儲存位置（**於影像所在的相同目錄 (At the same directory of the image)** / **每次於所選目錄 (At the chosen directory each time)**），並在 **檔案格式 (File format)** 中選擇格式（**PDI** / **CSV** / **TSV** / **GSAS**）。只有在同心積分且橫軸為 2θ 時才能輸出 GSAS。在 **連續影像或方位角分割的儲存選項 (Saving option)** 中，若選擇 **存於單一檔案 (GSAS 除外) (In one file (Excluding GSAS))** 則不會寫出 GSAS；此時請改選 **存於個別檔案 (In separate files)**。
+- **儲存圖譜 (Save Profiles)**：在 **儲存目錄 (Directory to be saved)** 中選擇儲存位置（**於影像所在的相同目錄 (At the same directory of the image)** / **每次於所選目錄 (At the chosen directory each time)**），並在 **檔案格式 (File format)** 中選擇格式（**PDI** / **CSV** / **TSV** / **GSAS**）。只有在同心積分且橫軸為 2θ 時才能輸出 GSAS。在 **儲存選項 (Saving option)** 中，若選擇 **存於單一檔案 (GSAS 除外) (In one file (Excluding GSAS))** 則不會寫出 GSAS；此時請改選 **存於個別檔案 (In separate files)**。
 - **透過剪貼簿將圖譜資料傳送至 PDIndexer (Send profile data to PDIndexer through Clipboard)**：透過剪貼簿將曲線傳送至執行中的 PDIndexer。
 
 ![「取得圖譜」之後分頁](../assets/cap-en-auto/FormProperty.tabControl.tabPageAfterGetProfile.png)

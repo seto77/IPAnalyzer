@@ -1985,7 +1985,7 @@ or Fire. Changes only display colors, not the data.</value>
     <value>Log Scale</value>
   </data>
   <data name="comboBoxScale1.Items1" xml:space="preserve">
-    <value>Liner Scale</value>
+    <value>Linear Scale</value>
   </data>
   <data name="comboBoxScale1.Location" type="System.Drawing.Point, System.Drawing">
     <value>2, 61</value>

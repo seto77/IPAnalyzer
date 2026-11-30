@@ -110,8 +110,7 @@
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="checkBoxCorrectPolarization.Text" xml:space="preserve">
-    <value>偏光補正を行う (チェックすると、以下の式に従って無偏光の
-入射光を仮定した強度分布が計算されます)</value>
+    <value>偏光補正を行う (直線偏光の強度を、無偏光相当の強度に変換)</value>
   </data>
   <data name="checkBoxCorrectPolarization.ToolTip" xml:space="preserve">
     <value>直線偏光(放射光)X線の偏光補正を行い、無偏光相当の強度に
@@ -868,7 +867,8 @@ R (m) の逆数 1/R を m⁻¹ (/m) で入力します。
     <value>線幅</value>
   </data>
   <data name="label27.Text" xml:space="preserve">
-    <value>(シーケンシャル画像・方位角分割解析のとき)</value>
+    <value>(シーケンシャル画像・
+方位角分割解析のとき)</value>
     <comment>261124Cl 変更: 旧値はスプライン曲線の操作説明 ("(右/左クリック: 制御点の追加/削除   ダブルクリック: マスク域確定)…") になっていた (保存オプション枠の補足ラベル。英語は "(for sequential image or azimuthal division)")</comment>
   </data>
   <data name="groupBox7.Text" xml:space="preserve">
@@ -885,7 +885,7 @@ R (m) の逆数 1/R を m⁻¹ (/m) で入力します。
     <value>１次元化後の処理</value>
   </data>
   <data name="groupBox17.Text" xml:space="preserve">
-    <value>シーケンシャル画像あるいは方位角分割解析の時</value>
+    <value>保存方法</value>
   </data>
   <data name="groupBox16.Text" xml:space="preserve">
     <value>保存場所</value>

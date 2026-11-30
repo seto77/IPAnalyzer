@@ -70,7 +70,7 @@ $$
 
 一次元化後の保存と送信を設定します。
 
-- **１次元化したプロファイルをファイルとして保存 (Save Profiles)**: **保存場所 (Directory to be saved)** で保存先（**イメージファイルと同じ (At the same directory of the image)** / **保存の度に指定 (At the chosen directory each time)**）を、**ファイル形式 (File format)** で形式（**PDI** / **CSV** / **TSV** / **GSAS**）を選びます。GSAS 形式で保存できるのは、同心円積分で横軸が 2θ の場合だけです。シーケンシャル画像や方位角分割解析のときの保存方法（**シーケンシャル画像あるいは方位角分割解析の時 (Saving option)**）で **一つのファイルにまとめる (In one file (Excluding GSAS))** を選ぶと GSAS 形式は保存されないので、**個別のファイルに保存 (In separate files)** を選んでください。
+- **１次元化したプロファイルをファイルとして保存 (Save Profiles)**: **保存場所 (Directory to be saved)** で保存先（**イメージファイルと同じ (At the same directory of the image)** / **保存の度に指定 (At the chosen directory each time)**）を、**ファイル形式 (File format)** で形式（**PDI** / **CSV** / **TSV** / **GSAS**）を選びます。GSAS 形式で保存できるのは、同心円積分で横軸が 2θ の場合だけです。シーケンシャル画像や方位角分割解析のときの保存方法（**保存方法 (Saving option)**）で **一つのファイルにまとめる (In one file (Excluding GSAS))** を選ぶと GSAS 形式は保存されないので、**個別のファイルに保存 (In separate files)** を選んでください。
 - **クリップボードを介してプロファイルをPDIndexerに送信 (Send profile data to PDIndexer through Clipboard)**: クリップボード経由で、起動中の PDIndexer へプロファイルを送信します。
 
 ![１次元化後の処理タブ](../assets/cap-ja-auto/FormProperty.tabControl.tabPageAfterGetProfile.png)

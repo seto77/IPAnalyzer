@@ -69,7 +69,7 @@ $$
 
 적분 후의 저장과 전송을 설정합니다.
 
-- **프로파일 저장 (Save Profiles)**: **저장할 디렉터리 (Directory to be saved)** 에서 저장 위치 (**이미지와 같은 디렉터리에 (At the same directory of the image)** / **매번 선택한 디렉터리에 (At the chosen directory each time)**) 를, **파일 형식 (File format)** 에서 형식 (**PDI** / **CSV** / **TSV** / **GSAS**) 을 고릅니다. GSAS 출력은 가로축이 2θ 인 동심 적분에서만 가능합니다. **연속 이미지 또는 방위 분할 저장 옵션 (Saving option)** (연속 이미지 또는 방위각 분할용) 에서 **하나의 파일에 (GSAS 제외) (In one file (Excluding GSAS))** 를 고르면 GSAS 는 쓰이지 않으므로, 대신 **개별 파일로 (In separate files)** 를 고르십시오.
+- **프로파일 저장 (Save Profiles)**: **저장할 디렉터리 (Directory to be saved)** 에서 저장 위치 (**이미지와 같은 디렉터리에 (At the same directory of the image)** / **매번 선택한 디렉터리에 (At the chosen directory each time)**) 를, **파일 형식 (File format)** 에서 형식 (**PDI** / **CSV** / **TSV** / **GSAS**) 을 고릅니다. GSAS 출력은 가로축이 2θ 인 동심 적분에서만 가능합니다. **저장 옵션 (Saving option)** (연속 이미지 또는 방위각 분할용) 에서 **하나의 파일에 (GSAS 제외) (In one file (Excluding GSAS))** 를 고르면 GSAS 는 쓰이지 않으므로, 대신 **개별 파일로 (In separate files)** 를 고르십시오.
 - **클립보드를 통해 프로파일 데이터를 PDIndexer로 전송 (Send profile data to PDIndexer through Clipboard)**: 실행 중인 PDIndexer 로 클립보드를 통해 프로파일을 보냅니다.
 
 !["프로파일 가져오기" 후 (After "Get Profile") 탭](../assets/cap-en-auto/FormProperty.tabControl.tabPageAfterGetProfile.png)

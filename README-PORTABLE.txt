@@ -24,10 +24,10 @@ Runtime
 -------
 
 This portable package is self-contained for the matching architecture
-(Windows x64 or Arm64). A separate .NET Desktop Runtime 10 installation is
+(Windows x64 or Arm64). A separate .NET Desktop Runtime 11 installation is
 not required; the required .NET runtime files are bundled in this folder.
 When Microsoft releases .NET runtime security updates, this package should be
-rebuilt and redistributed so that the bundled runtime is also updated. (260625Cl)
+rebuilt and redistributed so that the bundled runtime is also updated. (261130Cl)
 
 Notes for managed PCs
 ---------------------
