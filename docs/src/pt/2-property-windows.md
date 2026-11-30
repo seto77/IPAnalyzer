@@ -79,7 +79,7 @@ Define o salvamento e o envio após a integração.
 Define os parâmetros da imagem desenrolada (Unroll).
 
 - **Unidade e intervalo horizontal (distância do ponto direto) (Horizontal (distance from direct spot) unit and range)**: **Início / Fim / Passo (Start / End / Step)** em ângulo de espalhamento 2θ (°) (as opções de unidade são exibidas, mas a versão atual sempre trata os valores como 2θ). A largura da imagem de saída ≈ (Fim − Início) / Passo.
-- **Passo vertical (ângulo do setor) (Vertical (sector angle) step)**: o número de divisões N no azimute. A imagem de saída tem N pixels de altura, e cada linha cobre 360°/N (0,5° para o valor padrão 720).
+- **Passo vertical (ângulo do setor) (Vertical (sector angle) step)**: o número de divisões N no azimute. A imagem de saída tem N pixels de altura, e cada linha cobre 360°/N (0,5° para o valor padrão 720). A linha k é centrada em χ = k × 360°/N, de acordo com as opções do eixo Chi (χ). Enquanto a imagem desenrolada é exibida, ela é atualizada automaticamente quando a imagem ou uma configuração muda.
 
 O desenrolamento mapeia a imagem de difração polar centrada no ponto direto em uma imagem cartesiana (ângulo vs. distância).
 
@@ -91,7 +91,7 @@ Uma aba que reúne as configurações mais finas de exibição e de coordenadas.
 
 - **Opções de nome de imagem (Image name options)**: **Nome do arquivo (File name)** / **Última pasta + nome do arquivo (Last folder + file name)** / **Caminho completo (Full path)**.
 - **Opções de carregamento de imagem (Image loading options)** → **Manter intervalo de exibição (Maintain display range)**: se o zoom e a posição de exibição (intervalo de exibição) são mantidos quando uma nova imagem é carregada.
-- **Opções do eixo Chi (χ) (Chi (χ) axis options)**: a posição de referência (**Topo (Top)** / **Base (Bottom)** / **Esquerda (Left)** / **Direita (Right)**) e o sentido de rotação (**Horário (Clockwise)** / **Anti-horário (Counterclockwise)**). χ é usado como referência pela correção de polarização e pela integração radial.
+- **Opções do eixo Chi (χ) (Chi (χ) axis options)**: a posição de referência (**Topo (Top)** / **Base (Bottom)** / **Esquerda (Left)** / **Direita (Right)**) e o sentido de rotação (**Horário (Clockwise)** / **Anti-horário (Counterclockwise)**). χ é usado pela correção de polarização, pela integração radial, pelas regiões de setor, pela imagem desenrolada e pela análise de divisão azimutal.
 - **Opções da linha de escala (Scale line options)**: cores (**2θ scale line** / **Azimuth scale line**), **Largura da linha (Line Width)**, **Divisão (Division)** e **Mostrar rótulos (Show labels)**.
 - **Opções de localizar centro (Find center options)**: **Search area ±**, **Peak fitting range (2θ)**, **Fixar centro (Fix Center)** e **Excluir pixels mascarados (Exclude masked pixels)**.
 

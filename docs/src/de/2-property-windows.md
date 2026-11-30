@@ -79,7 +79,7 @@ Legt das Speichern und Senden nach der Integration fest.
 Legt die Parameter für das abgewickelte (Unroll-)Bild fest.
 
 - **Horizontal (Abstand vom Direktstrahl): Einheit und Bereich (Horizontal (distance from direct spot) unit and range)**: **Start / Ende / Schritt (Start / End / Step)** im Streuwinkel 2θ (°) (Einheitenoptionen werden angezeigt, die aktuelle Version behandelt die Werte jedoch immer als 2θ). Die Breite des Ausgabebildes ≈ (Ende − Start) / Schritt.
-- **Vertikal (Sektorwinkel): Schritt (Vertical (sector angle) step)**: die Anzahl der Unterteilungen N im Azimut. Das Ausgabebild ist N Pixel hoch, und jede Zeile deckt 360°/N ab (0,5° beim Standardwert 720).
+- **Vertikal (Sektorwinkel): Schritt (Vertical (sector angle) step)**: die Anzahl der Unterteilungen N im Azimut. Das Ausgabebild ist N Pixel hoch, und jede Zeile deckt 360°/N ab (0,5° beim Standardwert 720). Zeile k ist bei χ = k × 360°/N zentriert und folgt den Chi-(χ)-Achsen-Optionen. Solange das abgewickelte Bild angezeigt wird, wird es bei Änderungen am Bild oder an den Einstellungen automatisch aktualisiert.
 
 Beim Abwickeln wird das polare Beugungsbild mit dem Direktstrahl als Zentrum in ein kartesisches Bild (Winkel gegen Abstand) abgebildet.
 
@@ -91,7 +91,7 @@ Eine Registerkarte, die feinere Anzeige- und Koordinateneinstellungen zusammenfa
 
 - **Bildnamen-Optionen (Image name options)**: **Dateiname (File name)** / **Letzter Ordner + Dateiname (Last folder + file name)** / **Vollständiger Pfad (Full path)**.
 - **Bildladeoptionen (Image loading options)** → **Anzeigebereich beibehalten (Maintain display range)**: ob Zoom und Anzeigeposition (Anzeigebereich) beim Laden eines neuen Bildes übernommen werden.
-- **Chi-(χ)-Achsen-Optionen (Chi (χ) axis options)**: die Bezugsposition (Oben / Unten / Links / Rechts (Top / Bottom / Left / Right)) und der Drehsinn (Im Uhrzeigersinn / Gegen den Uhrzeigersinn (Clockwise / Counterclockwise)). χ wird von der Polarisationskorrektur und der radialen Integration verwendet.
+- **Chi-(χ)-Achsen-Optionen (Chi (χ) axis options)**: die Bezugsposition (Oben / Unten / Links / Rechts (Top / Bottom / Left / Right)) und der Drehsinn (Im Uhrzeigersinn / Gegen den Uhrzeigersinn (Clockwise / Counterclockwise)). χ wird von der Polarisationskorrektur, der radialen Integration, den Sektorbereichen, dem abgewickelten Bild und der azimutalen Unterteilungsanalyse verwendet.
 - **Maßstabslinien-Optionen (Scale line options)**: Farben (**2θ scale line** / **Azimuth scale line**), **Linienbreite (Line Width)**, **Unterteilung (Division)** und **Beschriftungen anzeigen (Show labels)**.
 - **Zentrumsuche-Optionen (Find center options)**: **Search area ±**, **Peak fitting range (2θ)**, **Zentrum fixieren (Fix Center)** und **Maskierte Pixel ausschließen (Exclude masked pixels)**.
 

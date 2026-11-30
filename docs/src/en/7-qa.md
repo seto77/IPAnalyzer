@@ -119,7 +119,7 @@ The S/N ratio is the same either way. **Summation** gives a correct estimate of 
 
 ### I want to integrate for each azimuth (each sector)
 
-Turn on **Azimuthal Division Analysis** on the **Get Profile** dropdown, set **Number of divisions**, and integrate. A whole profile (name ending in `-whole`) and one profile per sector (with the start angle appended, such as `-000`, `-010`, …) are created. This works only with **Concentric integration (scattering angle dispersive)** and the **Angle** (2θ) axis; with radial integration or a d-spacing axis a warning is shown and nothing is run. With too many divisions, the data sent to PDIndexer can become too large.
+Turn on **Azimuthal Division Analysis** on the **Get Profile** dropdown, set **Number of divisions**, and integrate. A whole profile (name ending in `-whole`) and one profile per sector (with the central χ appended, such as `-000`, `-010`, …) are created. This works only with **Concentric integration (scattering angle dispersive)** and the **Angle** (2θ) axis; with radial integration or a d-spacing axis a warning is shown and nothing is run. With too many divisions, the data sent to PDIndexer can become too large.
 
 ### I want a two-dimensional map of 2θ and the azimuth χ (unrolled image)
 

@@ -80,7 +80,7 @@ Sets saving and sending after integration.
 Sets the parameters for the unrolled (Unroll) image.
 
 - **Horizontal (distance from direct spot) unit and range**: **Start / End / Step** in scattering angle 2θ (°) (unit options are displayed, but the current version always treats the values as 2θ). The output image width ≈ (End − Start) / Step.
-- **Vertical (sector angle) step**: the number of divisions N in azimuth. The output image is N pixels high, and each row covers 360°/N (0.5° for the default 720).
+- **Vertical (sector angle) step**: the number of divisions N in azimuth. The output image is N pixels high, and each row covers 360°/N (0.5° for the default 720). Row k is centered at χ = k × 360°/N, following the Chi (χ) axis options. While the unrolled image is shown, it is updated automatically when the image or a setting changes.
 
 Unrolling maps the polar diffraction image centered on the direct spot into a Cartesian (angle vs. distance) image.
 
@@ -92,7 +92,7 @@ A tab that collects the finer display and coordinate settings.
 
 - **Image name options**: **File name** / **Last folder + file name** / **Full path**.
 - **Image loading options** → **Maintain display range**: whether the zoom and display position (display range) carry over when a new image is loaded.
-- **Chi (χ) axis options**: the reference position (Top / Bottom / Left / Right) and the rotation sense (Clockwise / Counterclockwise). χ is referenced by the polarization correction and the radial integration.
+- **Chi (χ) axis options**: the reference position (Top / Bottom / Left / Right) and the rotation sense (Clockwise / Counterclockwise). χ is used by the polarization correction, the radial integration, sector regions, the unrolled image and the azimuthal division analysis.
 - **Scale line options**: colors (**2θ scale line** / **Azimuth scale line**), **Line Width**, **Division**, and **Show labels**.
 - **Find center options**: **Search area ±**, **Peak fitting range (2θ)**, **Fix Center**, and **Exclude masked pixels**.
 

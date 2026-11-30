@@ -79,7 +79,7 @@ Règle l'enregistrement et l'envoi après l'intégration.
 Règle les paramètres de l'image déroulée (Unroll).
 
 - **Unité et plage horizontales (distance au spot direct) (Horizontal (distance from direct spot) unit and range)** : **Début / Fin / Pas (Start / End / Step)** en angle de diffusion 2θ (°) (des options d'unité sont affichées, mais la version actuelle traite toujours les valeurs comme des 2θ). La largeur de l'image produite ≈ (Fin − Début) / Pas.
-- **Pas vertical (angle de secteur) (Vertical (sector angle) step)** : le nombre de divisions N en azimut. L'image produite a une hauteur de N pixels, et chaque ligne couvre 360°/N (0,5° pour la valeur par défaut 720).
+- **Pas vertical (angle de secteur) (Vertical (sector angle) step)** : le nombre de divisions N en azimut. L'image produite a une hauteur de N pixels, et chaque ligne couvre 360°/N (0,5° pour la valeur par défaut 720). La ligne k est centrée sur χ = k × 360°/N, selon les options de l'axe Chi (χ). Tant que l'image déroulée est affichée, elle est mise à jour automatiquement lorsque l'image ou un réglage change.
 
 Le déroulement transforme l'image de diffraction polaire centrée sur le spot direct en une image cartésienne (angle en fonction de la distance).
 
@@ -91,7 +91,7 @@ Onglet qui regroupe les réglages fins d'affichage et de coordonnées.
 
 - **Options de nom d'image (Image name options)** : **Nom de fichier (File name)** / **Dernier dossier + nom de fichier (Last folder + file name)** / **Chemin complet (Full path)**.
 - **Options de chargement d'image (Image loading options)** → **Maintenir la plage d'affichage (Maintain display range)** : indique si le zoom et la position d'affichage (plage d'affichage) sont conservés lors du chargement d'une nouvelle image.
-- **Options de l'axe Chi (χ) (Chi (χ) axis options)** : la position de référence (Haut / Bas / Gauche / Droite (Top / Bottom / Left / Right)) et le sens de rotation (Sens horaire (Clockwise) / Sens antihoraire (Counterclockwise)). χ est utilisé par la correction de polarisation et par l'intégration radiale.
+- **Options de l'axe Chi (χ) (Chi (χ) axis options)** : la position de référence (Haut / Bas / Gauche / Droite (Top / Bottom / Left / Right)) et le sens de rotation (Sens horaire (Clockwise) / Sens antihoraire (Counterclockwise)). χ est utilisé par la correction de polarisation, l'intégration radiale, les régions en secteur, l'image déroulée et l'analyse par division azimutale.
 - **Options de ligne d'échelle (Scale line options)** : couleurs (**2θ scale line** / **Azimuth scale line**), **Largeur de ligne (Line Width)**, **Division** et **Afficher les étiquettes (Show labels)**.
 - **Options de recherche du centre (Find center options)** : **Search area ±**, **Peak fitting range (2θ)**, **Fixer le centre (Fix Center)** et **Exclure les pixels masqués (Exclude masked pixels)**.
 

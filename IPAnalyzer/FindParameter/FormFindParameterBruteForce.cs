@@ -338,7 +338,15 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
     bool[] originalSpots;
     double initialStart = 0;
     double initialEnd = 0;
+    // 261130Cl 追加: 探索の途中の条件で、メイン画面の切り開き画像を作り直さない
     private void buttonOptimizeSacla_Click(object sender, EventArgs e)
+    {
+        FormMain.SuspendUnroll();
+        try { optimizeSacla(sender, e); }
+        finally { FormMain.ResumeUnroll(); }
+    }
+
+    private void optimizeSacla(object sender, EventArgs e) // 261130Cl 変更: 旧 buttonOptimizeSacla_Click
     {
         buttonStop.Visible = true;
         stopFlag = false;
@@ -713,7 +721,15 @@ public partial class FormFindParameterBruteForce : Crystallography.Controls.Form
 
     }
 
+    // 261130Cl 追加: 探索の途中の条件で、メイン画面の切り開き画像を作り直さない
     private void buttonOptimizeGandolfi_Click(object sender, EventArgs e)
+    {
+        FormMain.SuspendUnroll();
+        try { optimizeGandolfi(sender, e); }
+        finally { FormMain.ResumeUnroll(); }
+    }
+
+    private void optimizeGandolfi(object sender, EventArgs e) // 261130Cl 変更: 旧 buttonOptimizeGandolfi_Click
     {
         InitializeCrystalPlane();
         Crystal crystal = crystalControl1.Crystal;

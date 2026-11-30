@@ -914,11 +914,13 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
     {
         if (Ring.IsSpots.Length == 0) return;
         Array.Fill(Ring.IsSpots, true, 0, Ring.IsSpots.Length / 2); //260712Cl 一括フィル化
+        formMain.RequestUnroll(); // 261130Cl 追加: マクロからも直接呼ばれる
     }
     public void MaskBottom()
     {
         if (Ring.IsSpots.Length == 0) return;
         Array.Fill(Ring.IsSpots, true, Ring.IsSpots.Length / 2, Ring.IsSpots.Length - Ring.IsSpots.Length / 2); //260712Cl 一括フィル化
+        formMain.RequestUnroll(); // 261130Cl 追加: マクロからも直接呼ばれる
     }
     public void MaskLeft()
     {
@@ -926,6 +928,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         int width = Ring.SrcImgSize.Width;
         for (int h = 0; h < Ring.SrcImgSize.Height; h++) //260712Cl 内側ループを行ごとの一括フィルに
             Array.Fill(Ring.IsSpots, true, h * width, width / 2);
+        formMain.RequestUnroll(); // 261130Cl 追加: マクロからも直接呼ばれる
     }
     public void MaskRight()
     {
@@ -933,6 +936,7 @@ public partial class FormProperty : Crystallography.Controls.FormBase //260604Cl
         int width = Ring.SrcImgSize.Width;
         for (int h = 0; h < Ring.SrcImgSize.Height; h++) //260712Cl 内側ループを行ごとの一括フィルに
             Array.Fill(Ring.IsSpots, true, h * width + width / 2, width - width / 2);
+        formMain.RequestUnroll(); // 261130Cl 追加: マクロからも直接呼ばれる
     }
 
     private void buttonUnmaskAll_Click(object sender, EventArgs e)

@@ -79,7 +79,7 @@ $$
 펼친 (Unroll) 이미지의 매개변수를 설정합니다.
 
 - **수평 (다이렉트 스폿으로부터의 거리) 단위 및 범위 (Horizontal (distance from direct spot) unit and range)**: 산란각 2θ (°) 로 **시작 / 끝 / 스텝 (Start / End / Step)** 을 지정합니다 (단위 선택지가 표시되지만, 현재 버전에서는 값을 항상 2θ 로 취급합니다). 출력 이미지의 폭 ≈ (끝 − 시작) / 스텝.
-- **수직 (섹터 각도) 스텝 (Vertical (sector angle) step)**: 방위각 방향의 분할 수 N. 출력 이미지의 높이는 N 픽셀이며, 각 행은 360°/N 을 담당합니다 (기본값 720 이면 0.5°).
+- **수직 (섹터 각도) 스텝 (Vertical (sector angle) step)**: 방위각 방향의 분할 수 N. 출력 이미지의 높이는 N 픽셀이며, 각 행은 360°/N 을 담당합니다 (기본값 720 이면 0.5°). 행 k 의 중심은 χ = k × 360°/N 이며, 카이 (χ) 축 옵션을 따릅니다. 펼친 이미지를 표시하는 동안에는 이미지나 설정이 바뀌면 자동으로 갱신됩니다.
 
 펼치기는 다이렉트 스폿을 중심으로 하는 극좌표의 회절 이미지를 직교 좌표 (각도 대 거리) 이미지로 변환합니다.
 
@@ -91,7 +91,7 @@ $$
 
 - **이미지 이름 옵션 (Image name options)**: **파일 이름 (File name)** / **마지막 폴더 + 파일 이름 (Last folder + file name)** / **전체 경로 (Full path)**.
 - **이미지 불러오기 옵션 (Image loading options)** → **표시 범위 유지 (Maintain display range)**: 새 이미지를 불러올 때 확대율과 표시 위치 (표시 범위) 를 이어받을지 여부.
-- **카이 (χ) 축 옵션 (Chi (χ) axis options)**: 기준 위치 (위 (Top) / 아래 (Bottom) / 왼쪽 (Left) / 오른쪽 (Right)) 와 회전 방향 (시계 방향 (Clockwise) / 반시계 방향 (Counterclockwise)). χ 는 편광 보정과 방사 적분에서 참조됩니다.
+- **카이 (χ) 축 옵션 (Chi (χ) axis options)**: 기준 위치 (위 (Top) / 아래 (Bottom) / 왼쪽 (Left) / 오른쪽 (Right)) 와 회전 방향 (시계 방향 (Clockwise) / 반시계 방향 (Counterclockwise)). χ 는 편광 보정, 방사 적분, 섹터 영역, 이미지 펼치기, 방위각 분할 분석에서 사용됩니다.
 - **눈금선 옵션 (Scale line options)**: 색 (**2θ scale line** / **Azimuth scale line**), **선 폭 (Line Width)**, **분할 (Division)**, **라벨 표시 (Show labels)**.
 - **중심 찾기 옵션 (Find center options)**: **Search area ±**, **Peak fitting range (2θ)**, **중심 고정 (Fix Center)**, **마스크된 픽셀 제외 (Exclude masked pixels)**.
 

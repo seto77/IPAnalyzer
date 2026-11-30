@@ -79,7 +79,7 @@ $$
 設定展開 (Unroll) 影像的參數。
 
 - **水平 (距直射點距離) 單位與範圍 (Horizontal (distance from direct spot) unit and range)**：以散射角 2θ (°) 指定 **開始 / 結束 / 步進 (Start / End / Step)**（介面上會顯示單位選項，但目前版本一律將數值視為 2θ）。輸出影像寬度 ≈ (End − Start) / Step。
-- **垂直 (扇形角度) 步進 (Vertical (sector angle) step)**：方位角的分割數 N。輸出影像高度為 N 像素，每一列涵蓋 360°/N（預設值 720 時為 0.5°）。
+- **垂直 (扇形角度) 步進 (Vertical (sector angle) step)**：方位角的分割數 N。輸出影像高度為 N 像素，每一列涵蓋 360°/N（預設值 720 時為 0.5°）。第 k 列的中心為 χ = k × 360°/N，並遵循 Chi (χ) 軸選項。顯示展開影像時，若影像或設定有所變更，展開影像會自動更新。
 
 展開會將以直射點為中心的極座標繞射影像，映射為直角座標（角度對距離）的影像。
 
@@ -91,7 +91,7 @@ $$
 
 - **影像名稱選項 (Image name options)**：**檔名 (File name)** / **末層資料夾 + 檔名 (Last folder + file name)** / **完整路徑 (Full path)**。
 - **影像載入選項 (Image loading options)** → **維持顯示範圍 (Maintain display range)**：載入新影像時，是否沿用縮放倍率與顯示位置（顯示範圍）。
-- **Chi (χ) 軸選項 (Chi (χ) axis options)**：基準位置（上 (Top) / 下 (Bottom) / 左 (Left) / 右 (Right)）與旋轉方向（順時針 (Clockwise) / 逆時針 (Counterclockwise)）。偏振校正與徑向積分會參照 χ。
+- **Chi (χ) 軸選項 (Chi (χ) axis options)**：基準位置（上 (Top) / 下 (Bottom) / 左 (Left) / 右 (Right)）與旋轉方向（順時針 (Clockwise) / 逆時針 (Counterclockwise)）。偏振校正、徑向積分、扇形積分區域、展開影像與方位角分割分析都會使用 χ。
 - **比例尺線選項 (Scale line options)**：顏色（**2θ scale line** / **Azimuth scale line**）、**線寬 (Line Width)**、**分割數 (Division)** 與 **顯示標籤 (Show labels)**。
 - **尋找中心選項 (Find center options)**：**搜尋區域 ± (Search area ±)**、**峰擬合範圍 (2θ) (Peak fitting range (2θ))**、**固定中心 (Fix Center)**，以及 **排除遮罩像素 (Exclude masked pixels)**。
 

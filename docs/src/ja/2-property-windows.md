@@ -80,7 +80,7 @@ $$
 切り開き（Unroll）展開画像のパラメータを設定します。
 
 - **画像水平方向の単位とステップ (Horizontal (distance from direct spot) unit and range)**: **開始 / 終了 / ステップ (Start / End / Step)** を散乱角 2θ（°）で指定します（単位の選択肢は表示されますが、現行版では常に 2θ として扱います）。出力画像の幅 ≈ (End − Start) / Step。
-- **画像垂直方向のピクセル数 (Vertical (sector angle) step)**: 方位角の分割数 N を指定します。出力画像の高さは N 画素で、1 行あたりの角度幅は 360°/N です（既定の 720 なら 0.5°）。
+- **画像垂直方向のピクセル数 (Vertical (sector angle) step)**: 方位角の分割数 N を指定します。出力画像の高さは N 画素で、1 行あたりの角度幅は 360°/N です（既定の 720 なら 0.5°）。行 k の中心は χ = k × 360°/N で、カイ (χ) 設定に従います。切り開き画像の表示中は、画像や設定を変えると自動で作り直されます。
 
 切り開きは、ダイレクトスポットを中心とする極座標の回折像を、直交座標（角度・距離）の画像へ展開します。
 
@@ -92,7 +92,7 @@ $$
 
 - **画像名のオプション (Image name options)**: **ファイル名 (File name)** / **最後のフォルダー名 + ファイル名 (Last folder + file name)** / **フルパス (Full path)**。
 - **画像読み込みのオプション (Image loading options)** → **画像描画範囲を維持 (Maintain display range)**: 画像読込時に、拡大率と表示位置（描画範囲）を引き継ぐかどうか。
-- **カイ (χ) 設定 (Chi (χ) axis options)**: 基準位置（**上 / 下 / 左 / 右 (Top / Bottom / Left / Right)**）と回転方向（**時計回り (Clockwise)** / **反時計回り (Counterclockwise)**）。χ は偏光補正や円周方向積分で参照されます。
+- **カイ (χ) 設定 (Chi (χ) axis options)**: 基準位置（**上 / 下 / 左 / 右 (Top / Bottom / Left / Right)**）と回転方向（**時計回り (Clockwise)** / **反時計回り (Counterclockwise)**）。χ は偏光補正、円周方向積分、扇形の積分領域、画像の切り開き、方位角分割解析で使われます。
 - **目盛線のオプション (Scale line options)**: 線の色（**散乱角(2θ) 線の色 (2θ scale line)** / **方位角線の色 (Azimuth scale line)**）・**線の太さ (Line Width)**・**目盛線の細かさ (Division)**・**数値の表示 (Show labels)**。
 - **中心位置 (Find center options)**: **検索範囲 ± (Search area ±)**、**Peak fitting range (2θ)**（ピークフィッティング範囲）、**中心固定 (Fix Center)**、**マスク領域は除外 (Exclude masked pixels)**。
 

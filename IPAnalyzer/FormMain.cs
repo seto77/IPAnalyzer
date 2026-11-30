@@ -624,6 +624,16 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         foreach (var n in new[] { FormProperty.numericUpDownUnrolledImageXstart, FormProperty.numericUpDownUnrolledImageXend, FormProperty.numericUpDownUnrolledImageXstep, FormProperty.numericUpDownUnrollChiDivision })
             n.ValueChanged += (_, _) => RequestUnroll();
         FormProperty.checkBoxOmitSpots.CheckedChanged += (_, _) => RequestUnroll();
+        // 261130Cl 追加: 波長だけを変えたとき、座標表示の d と、d で指定した積分範囲が次の操作まで古いままだった
+        FormProperty.waveLengthControl.WavelengthChanged += (_, _) =>
+        {
+            if (!IsImageReady || Skip) return;
+            IP.WaveLength = FormProperty.WaveLength;
+            if (IP.Mode == HorizontalAxis.d) IntegralArea_Changed(this, EventArgs.Empty);
+        };
+        // 261130Cl 追加: 方位角分割解析は今のフレームだけを処理するので、その間は連番の「すべて」「選択」を選べないようにする
+        toolStripMenuItemAzimuthalDivisionAnalysis.CheckedChanged += (_, _) =>
+            toolStripMenuItemAllSequentialImages.Enabled = toolStripMenuItemSelectedSequentialImages.Enabled = !toolStripMenuItemAzimuthalDivisionAnalysis.Checked;
 
         InitialDialog.Text = Crystallography.Localization.Loc(en: "Now Loading...Initializing 'Calibrate Intensity' form", ja: "読み込み中...「強度校正」フォームを初期化中", de: "Wird geladen... Fenster „Intensität kalibrieren“ wird initialisiert", fr: "Chargement en cours... Initialisation du formulaire « Étalonner l'intensité »", es: "Cargando...Inicializando el formulario 'Calibrar intensidad'", pt: "Carregando...Inicializando o formulário 'Calibrar intensidade'", it: "Caricamento in corso...Inizializzazione della finestra 'Calibra intensità'", ru: "Загрузка...Инициализация формы «Калибровка интенсивности»", zhHans: "正在加载…正在初始化“强度校准”窗体", zhHant: "載入中...正在初始化「校正強度」視窗", ko: "로딩 중...'Calibrate Intensity' 폼 초기화 중");
         InitialDialog.progressBar.Value = (int)(InitialDialog.progressBar.Maximum * 0.8);
@@ -1628,8 +1638,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             //chi = Math.Atan2(newY, newX);
             #endregion
             // 261130Cl 変更 (issue #11): 積分と同じ写像 (傾斜・球面補正・円筒) で散乱方向を求める
-            Ring.SetTiltParameter();
-            var (realX, realY, realZ) = Ring.ConvertCoordinateFromDetectorToRealSpace(pt.X, pt.Y);
+            var (realX, realY, realZ) = Ring.ConvertCoordinateFromDetectorToRealSpace(pt.X, pt.Y, IP); // 条件を渡し、Ring の静的な状態 (精密化が別の条件で使っていることがある) には触れない
             mouseTheta = Math.Atan2(Math.Sqrt(realX * realX + realY * realY), realZ);
             //R と mm 座標は、光軸に垂直な距離 FilmDistance の面への投影。背面 (2θ ≧ 90°) には無い
             (newX, newY) = realZ > 0 ? (realX / realZ * IP.FilmDistance, realY / realZ * IP.FilmDistance) : (double.NaN, double.NaN);
@@ -1966,7 +1975,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         trackBarAdvancedMinInt.Maximum = 65534;
         trackBarAdvancedMaxInt.Value = 65535;
         trackBarAdvancedMinInt.Value = 0;
-        pseudoBitmap.MaxValue = 65535;
+        //pseudoBitmap.MaxValue = 65535; // 261130Cl 変更前
+        pseudoBitmap.MaxValue = 65535 * displayIntensityScale;
         pseudoBitmap.MinValue = 0;
         Draw();
     }
@@ -2409,7 +2419,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         else if (!filename.ToLower().EndsWith(".tif"))
             filename += ".tif";
 
-        EnsureUnrolledViewIsCurrent(); // 261130Cl 追加 (issue #11)
+        if (!PrepareImageForSaving()) return; // 261130Cl 追加 (issue #11)
 
         //通常 Imageのとき
         //if (!toolStripButtonUnroll.Checked) // 261130Cl 変更前
@@ -2520,7 +2530,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         else if (!filename.ToLower().EndsWith(".png"))
             filename += ".png";
 
-        EnsureUnrolledViewIsCurrent(); // 261130Cl 追加 (issue #11)
+        if (!PrepareImageForSaving()) return; // 261130Cl 追加 (issue #11)
 
         //var bmp = pseudoBitmap.GetImage(new RectangleD(new Point(0, 0), new Size(scalablePictureBox.PseudoBitmap.Width, scalablePictureBox.PseudoBitmap.Height))
         //    , new Size(scalablePictureBox.PseudoBitmap.Width, scalablePictureBox.PseudoBitmap.Height));
@@ -2548,9 +2558,16 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
                     //ここより角度目盛りの描画
                     //260712Cl 共通式 Math.Pow(10, Log10-1) をくくり出し if-else 連鎖を switch 式化 (数値は旧コードと同一)
-                    var pow = Math.Pow(10, (int)Math.Log10(upper - lower) - 1);
-                    var d = (upper - lower) / Math.Pow(10, (int)Math.Log10(upper - lower));
-                    float gradiation = (float)(pow * (d switch { < 1.6 => 1, < 3.2 => 2, < 8.0 => 5, _ => 10 }));
+                    //var pow = Math.Pow(10, (int)Math.Log10(upper - lower) - 1); // 261130Cl 変更前 (3 行)
+                    //var d = (upper - lower) / Math.Pow(10, (int)Math.Log10(upper - lower));
+                    //float gradiation = (float)(pow * (d switch { < 1.6 => 1, < 3.2 => 2, < 8.0 => 5, _ => 10 }));
+                    float gradiation = 1; // 261130Cl 変更: 範囲が 1 列 (Start = End) のときは Log10(0) になるので分ける
+                    if (upper > lower)
+                    {
+                        var pow = Math.Pow(10, (int)Math.Log10(upper - lower) - 1);
+                        var d = (upper - lower) / Math.Pow(10, (int)Math.Log10(upper - lower));
+                        gradiation = (float)(pow * (d switch { < 1.6 => 1, < 3.2 => 2, < 8.0 => 5, _ => 10 }));
+                    }
 
                     //260712Cl Graphics/Pen/Font を using 化 (旧: 未Dispose で保存ごとに GDI リーク)。Font も string オーバーロードで FontFamily リーク回避
                     using (var g = Graphics.FromImage(bmpWithAxis))
@@ -2565,6 +2582,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                         //    g.DrawString(Math.Round(i * gradiation, 5).ToString("#,#.###############"), strFont, Brushes.LightBlue,
                         //       new PointF(40 + bmp.Width * (float)(i * gradiation - lower) / (float)(upper - lower), bmp.Height + 5));
                         //}
+                        if (upper == lower) // 261130Cl 追加: 1 列だけのときは、その 2θ を 1 回だけ書く
+                            g.DrawString(lower.ToString(), strFont, Brushes.LightBlue, new PointF(40, bmp.Height + 5));
                         // 261130Cl 変更 (issue #11): 列 k の中心は Start + k * Step なので、目盛りはその列の位置に付ける (以前は画像の幅を範囲で割っていて、最大 1 列ずれた)。
                         //   範囲が 1 列 (Start = End) のときは目盛りの間隔が決まらないので付けない
                         for (int i = (int)Math.Ceiling(lower / gradiation - 1e-6); upper > lower && i <= upper / gradiation + 1e-6; i++)
@@ -2623,7 +2642,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         else if (!filename.ToLower().EndsWith(".csv"))
             filename += ".csv";
 
-        EnsureUnrolledViewIsCurrent(); // 261130Cl 追加 (issue #11): ファイルを開く前に最新にする
+        if (!PrepareImageForSaving()) return; // 261130Cl 追加 (issue #11): ファイルを開く前に最新にする
 
         try
         {
@@ -3678,8 +3697,11 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
             IP.WaveLength = FormProperty.WaveLength;
 
-            IP.ThresholdMax = (int)FormProperty.numericUpDownThresholdOfIntensityMax.Value;
-            IP.ThresholdMin = (int)FormProperty.numericUpDownThresholdOfIntensityMin.Value;
+            //IP.ThresholdMax = (int)FormProperty.numericUpDownThresholdOfIntensityMax.Value; // 261130Cl 変更前
+            //IP.ThresholdMin = (int)FormProperty.numericUpDownThresholdOfIntensityMin.Value;
+            // 261130Cl 変更: 入力欄の上限 (100 億) は int を超えるので、変換で例外になり、ここより後の条件が設定されなかった (マスクの判定は入力欄の値を直接使う)
+            IP.ThresholdMax = (int)Math.Clamp(FormProperty.numericUpDownThresholdOfIntensityMax.Value, int.MinValue, int.MaxValue);
+            IP.ThresholdMin = (int)Math.Clamp(FormProperty.numericUpDownThresholdOfIntensityMin.Value, int.MinValue, int.MaxValue);
 
             IP.Edge = (int)FormProperty.numericUpDownEdge.Value;
             IP.DoesExcludeEdge = FormProperty.checkBoxMaskEdge.Checked;
@@ -3729,6 +3751,16 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                 IP.RadialSectorAngle = FormProperty.numericBoxRadialStep.Value;
             }
 
+
+            // 261130Cl 追加: Gandolfi の同心円積分は常に 2θ で計算するので、長さ・d の単位が選ばれていても、角度の条件と横軸にそろえる
+            //   (以前は、前回の角度の範囲で計算した結果に、長さ・d の単位が付いていた)
+            if (IP.Camera == IntegralProperty.CameraEnum.Gandolfi && IP.ConcentricMode && IP.Mode != HorizontalAxis.Angle)
+            {
+                IP.StartAngle = FormProperty.StartAngle / 180 * Math.PI;
+                IP.EndAngle = FormProperty.EndAngle / 180 * Math.PI;
+                IP.StepAngle = FormProperty.StepAngle / 180 * Math.PI;
+                IP.Mode = HorizontalAxis.Angle;
+            }
 
             IP.FilmDistance = FormProperty.CameraLength1;//カメラ長
             IP.phi = FormProperty.numericBoxTiltPhi.RadianValue; //IPの角度Tilt
@@ -3820,9 +3852,11 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         }
         else if (FormDrawRing.Visible && FormDrawRing.R > 0)//デバイリングから、中心位置を検索する時
         {
+            bool enabledBefore = this.Enabled; // 261130Cl 追加
             this.Enabled = false;
             // 261130Cl 追加: 探索のために変える積分領域を覚えておき、例外が出ても必ず戻す。途中の状態で切り開きを作り直さない
-            bool wasRectangle = FormProperty.radioButtonRectangle.Checked;
+            bool wasRectangle = FormProperty.radioButtonRectangle.Checked, wasRadial = FormProperty.radioButtonRadial.Checked, wasSkip = Skip, wasEnabled = enabledBefore;
+            var wasUnit = FormProperty.radioButtonConcentricLength.Checked ? FormProperty.radioButtonConcentricLength : FormProperty.radioButtonConcentricDspacing.Checked ? FormProperty.radioButtonConcentricDspacing : FormProperty.radioButtonConcentricAngle;
             decimal sectorStart = FormProperty.numericUpDownSectorStartAngle.Value, sectorEnd = FormProperty.numericUpDownSectorEndAngle.Value;
             double? rangeStart = null, rangeEnd = null;
             unrollSuspend++;
@@ -3885,15 +3919,24 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             }
             finally // 261130Cl 追加: 積分の範囲と領域を元に戻す (以前は領域が矩形に変わったまま残り、例外が出ると画面が無効のままだった)
             {
-                Skip = true;
-                FormProperty.numericUpDownSectorStartAngle.Value = sectorStart;
-                FormProperty.numericUpDownSectorEndAngle.Value = sectorEnd;
-                if (wasRectangle) FormProperty.radioButtonRectangle.Checked = true;
-                if (rangeStart != null) FormProperty.numericBoxConcentricStart.Value = rangeStart.Value;
-                if (rangeEnd != null) FormProperty.numericBoxConcentricEnd.Value = rangeEnd.Value;
-                Skip = false;
-                this.Enabled = true;
-                unrollSuspend--;
+                try
+                {
+                    Skip = true;
+                    FormProperty.numericUpDownSectorStartAngle.Value = sectorStart;
+                    FormProperty.numericUpDownSectorEndAngle.Value = sectorEnd;
+                    if (wasRectangle) FormProperty.radioButtonRectangle.Checked = true;
+                    if (rangeStart != null) FormProperty.numericBoxConcentricStart.Value = rangeStart.Value;
+                    if (rangeEnd != null) FormProperty.numericBoxConcentricEnd.Value = rangeEnd.Value;
+                    //積分の種別と横軸の単位も戻す (「積分前に中心検索」のとき、本番の積分まで同心円・角度に変わっていた)
+                    wasUnit.Checked = true;
+                    if (wasRadial) FormProperty.radioButtonRadial.Checked = true;
+                }
+                finally
+                {
+                    Skip = wasSkip;
+                    this.Enabled = wasEnabled;
+                    unrollSuspend--;
+                }
                 IntegralArea_Changed(this, EventArgs.Empty);
             }
             Draw();
@@ -4104,6 +4147,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         // 261130Cl 追加: 方位角分割解析は全周の矩形 (Full) で計算するので、終わったら元の領域の指定に戻す
         bool wasRectangleRegion = FormProperty.radioButtonRectangle.Checked;
         int rectangleDirection = FormProperty.comboBoxRectangleDirection.SelectedIndex;
+        decimal rectangleAngle = FormProperty.numericUpDownRectangleAngle.Value;
+        bool rectangleBothSide = FormProperty.checkBoxRectangleIsBothSide.Checked;
         unrollSuspend++; // 261130Cl 追加: 連番のループの途中で切り開きの表示を作り直さない
         try
         {
@@ -4294,6 +4339,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                 //FormProperty.radioButtonRectangle.Checked = true; // 261130Cl 変更前
                 //FormProperty.comboBoxRectangleDirection.SelectedIndex = 0;
                 FormProperty.comboBoxRectangleDirection.SelectedIndex = rectangleDirection; // 261130Cl 変更: 元の領域の指定に戻す
+                FormProperty.numericUpDownRectangleAngle.Value = rectangleAngle; // 向きを変えると角度と「両側」が初期値になるので、その後で戻す
+                FormProperty.checkBoxRectangleIsBothSide.Checked = rectangleBothSide;
                 if (!wasRectangleRegion) FormProperty.radioButtonSector.Checked = true;
             }
             unrollSuspend--; // 261130Cl 追加
@@ -4605,7 +4652,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             if (!IsImageReady) return;
             FormProperty.tabControl.SelectedIndex = 6;
             FormProperty.Visible = true;
-            EnsureUnrolledViewIsCurrent();
+            if (!EnsureUnrolledViewIsCurrent())
+                unrollTimer.Start();
         }
         else
         {
@@ -4628,18 +4676,42 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     private void unrollTimer_Tick(object sender, EventArgs e)
     {
         unrollTimer.Stop();
-        //途中の状態を拾わない。パラメータの精密化は別スレッドで Ring を使うので、終わるまで待つ
-        if (!IsImageReady || Skip || SkipDrawing || unrollSuspend > 0 || FormFindParameter.backgroundWorkerRefine.IsBusy)
-            unrollTimer.Start();
-        else
-            EnsureUnrolledViewIsCurrent();
+        if (!EnsureUnrolledViewIsCurrent() && IsImageReady)
+            unrollTimer.Start(); //今は更新できないので待つ (画像が無いときは、読込の最後で作るので待たない)
     }
 
-    /// <summary>261130Cl 追加 (issue #11): 切り開き表示のボタンが押されていて、表示中の画像が古ければ、今の条件で作り直して表示する。画像を保存する前に呼ぶ</summary>
-    public void EnsureUnrolledViewIsCurrent()
+    /// <summary>261130Cl 追加 (issue #11): 切り開きの表示を、ResumeUnroll までの間、自動で更新しない (探索など、条件を何度も変える処理のため)</summary>
+    public void SuspendUnroll() => unrollSuspend++;
+    public void ResumeUnroll() => unrollSuspend--;
+
+    /// <summary>261130Cl 追加 (issue #11): 保存の前に、切り開き表示を最新にする。今は更新できないとき (パラメータの探索・精密化の途中など) は、古い画像を保存しないように理由を知らせて false を返す</summary>
+    private bool PrepareImageForSaving()
     {
-        if (!toolStripButtonUnroll.Checked || !unrollDirty || !IsImageReady || FormFindParameter.backgroundWorkerRefine.IsBusy) return;
-        if (Ring.IsOutsideOfIntegralRegion.Length != Ring.Intensity.Length || Ring.IsSpots.Length != Ring.Intensity.Length) return; // 読込の途中
+        if (EnsureUnrolledViewIsCurrent()) return true;
+        MessageBox.Show(this, Crystallography.Localization.Loc(
+            en: "The unrolled image cannot be updated now because another calculation is running. The image was not saved.",
+            ja: "ほかの計算の途中なので、切り開き画像を更新できません。画像は保存されませんでした。",
+            de: "Das abgewickelte Bild kann gerade nicht aktualisiert werden, da eine andere Berechnung läuft. Das Bild wurde nicht gespeichert.",
+            fr: "L'image déroulée ne peut pas être mise à jour car un autre calcul est en cours. L'image n'a pas été enregistrée.",
+            es: "La imagen desenrollada no se puede actualizar ahora porque hay otro cálculo en curso. La imagen no se ha guardado.",
+            pt: "A imagem desenrolada não pode ser atualizada agora porque outro cálculo está em andamento. A imagem não foi salva.",
+            it: "L'immagine srotolata non può essere aggiornata ora perché è in corso un altro calcolo. L'immagine non è stata salvata.",
+            ru: "Развёрнутое изображение сейчас нельзя обновить, так как выполняется другое вычисление. Изображение не сохранено.",
+            zhHans: "正在进行其他计算，无法更新展开图像。图像未保存。",
+            zhHant: "正在進行其他計算，無法更新展開影像。影像未儲存。",
+            ko: "다른 계산이 진행 중이어서 펼친 이미지를 업데이트할 수 없습니다. 이미지가 저장되지 않았습니다."),
+            "IPAnalyzer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return false;
+    }
+
+    /// <summary>261130Cl 追加 (issue #11): 切り開き表示のボタンが押されていて、表示中の画像が古ければ、今の条件で作り直して表示する。
+    /// 戻り値が false のときは、今は更新できない (途中の状態を拾わないため。パラメータの精密化は別スレッドで Ring を使う)。作り直しが必要な印 (unrollDirty) は残る</summary>
+    public bool EnsureUnrolledViewIsCurrent()
+    {
+        if (!toolStripButtonUnroll.Checked || !unrollDirty) return true;
+        if (!IsImageReady || Skip || SkipDrawing || unrollSuspend > 0 || FormFindParameter.backgroundWorkerRefine.IsBusy
+            || Ring.IsOutsideOfIntegralRegion.Length != Ring.Intensity.Length || Ring.IsSpots.Length != Ring.Intensity.Length)
+            return false;
         unrollTimer.Stop();
         unrollDirty = false;
 
@@ -4666,7 +4738,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                 zhHans: "展开图像：2θ 范围颠倒，或图像过大。请检查展开图像的选项。",
                 zhHant: "展開影像：2θ 範圍顛倒，或影像過大。請檢查展開影像的選項。",
                 ko: "이미지 펼치기: 2θ 범위가 거꾸로이거나 이미지가 너무 큽니다. 펼친 이미지 옵션을 확인하십시오.");
-            return;
+            return true;
         }
 
         var sw = Stopwatch.StartNew();
@@ -4712,6 +4784,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         Draw();
         if (tabControl1.SelectedIndex == 2)
             SetStasticalInformation();
+        return true;
     }
 
     /// <summary>261130Cl 追加 (issue #11): 元画像の表示に戻す</summary>
