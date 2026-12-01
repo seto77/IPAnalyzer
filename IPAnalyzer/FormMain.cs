@@ -536,8 +536,15 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     {
         //UserAppDataPathに空フォルダがあったら削除
         foreach (var dir in Directory.GetDirectories(UserAppDataPath))
-            if (!Directory.EnumerateFileSystemEntries(dir).Any())
-                Directory.Delete(dir);
+            // 261202Cl 変更: 2 つ同時に起動すると、もう一方が同じ空フォルダを先に消して例外になり、ロードが途中で止まっていた。整理は失敗しても続ける
+            //if (!Directory.EnumerateFileSystemEntries(dir).Any())
+            //    Directory.Delete(dir);
+            try
+            {
+                if (!Directory.EnumerateFileSystemEntries(dir).Any())
+                    Directory.Delete(dir);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         //#if !DEBUG
         //            Ngen.Compile();
@@ -718,13 +725,22 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         // 261124Cl 変更: 先頭の空フォルダ整理と同じく、空のときだけ非再帰で削除する (旧: 中身ごと再帰削除)。
         //   Application.UserAppDataPath (…\バージョン) は参照しただけで作られる空フォルダで、現在アプリも共有ライブラリもここには保存しない
         //   (保存先は親フォルダ = FormMain.UserAppDataPath 等)。将来ここへ何かが保存されても消さないようにする
-        var versionDataPath = Application.UserAppDataPath;
-        if (!Directory.EnumerateFileSystemEntries(versionDataPath).Any())
-            Directory.Delete(versionDataPath);
+        // 261202Cl 変更: 先頭の空フォルダ整理と同じ理由 (同時に起動したもう一方が先に消す) で、2 つの整理をそれぞれ try で囲む (中身は変更なし)
+        try
+        {
+            var versionDataPath = Application.UserAppDataPath;
+            if (!Directory.EnumerateFileSystemEntries(versionDataPath).Any())
+                Directory.Delete(versionDataPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         //260712Cl 条件反転バグ修正: 「存在しない時だけ削除」の no-op になっていた
         //if (!File.Exists(UserAppDataPath + "IPAnalyzerSetup.msi"))
-        if (File.Exists(UserAppDataPath + "IPAnalyzerSetup.msi"))
-            File.Delete(UserAppDataPath + "IPAnalyzerSetup.msi");
+        try
+        {
+            if (File.Exists(UserAppDataPath + "IPAnalyzerSetup.msi"))
+                File.Delete(UserAppDataPath + "IPAnalyzerSetup.msi");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
     }
 
