@@ -93,6 +93,7 @@ plugins:
             A3. Image integration: A3. 画像の積算
             A4. Symmetry information: A4. 対称性情報
             A5. Scattering factor: A5. 散乱因子
+            Release notes: 更新履歴  # 261202Cl 追加
         # 260626Cl: Phase 1 = de パイロット。IPAnalyzer の GUI は en/ja のみローカライズ済みのため、
         #   de ページは英語スクリーンショット (cap-en-auto) を表示する (overrides/main.html のバナーで明示)。
         #   nav_translations の用語は .project-guidance/IPAnalyzer_Pages_de用語集.md に準拠。
@@ -117,6 +118,7 @@ plugins:
             A3. Image integration: A3. Bildintegration
             A4. Symmetry information: A4. Symmetrieinformationen
             A5. Scattering factor: A5. Streufaktor
+            Release notes: Versionshinweise  # 261202Cl 追加
         # 260626Cl: 波A fr。用語は .project-guidance/IPAnalyzer_Pages_fr用語集.md に準拠。スクショは英語 (cap-en-auto)。
         - locale: fr
           name: Français
@@ -139,6 +141,7 @@ plugins:
             A3. Image integration: A3. Intégration de l'image
             A4. Symmetry information: A4. Informations de symétrie
             A5. Scattering factor: A5. Facteur de diffusion
+            Release notes: Notes de version  # 261202Cl 追加
         # 260626Cl: 波A es。用語は .project-guidance/IPAnalyzer_Pages_es用語集.md に準拠。スクショは英語 (cap-en-auto)。
         - locale: es
           name: Español
@@ -161,6 +164,7 @@ plugins:
             A3. Image integration: A3. Integración de la imagen
             A4. Symmetry information: A4. Información de simetría
             A5. Scattering factor: A5. Factor de dispersión
+            Release notes: Notas de la versión  # 261202Cl 追加
         # 260626Cl: 波A it。用語は .project-guidance/IPAnalyzer_Pages_it用語集.md に準拠。スクショは英語 (cap-en-auto)。
         - locale: it
           name: Italiano
@@ -183,6 +187,7 @@ plugins:
             A3. Image integration: A3. Integrazione dell'immagine
             A4. Symmetry information: A4. Informazioni di simmetria
             A5. Scattering factor: A5. Fattore di diffusione
+            Release notes: Note di rilascio  # 261202Cl 追加
         # 260626Cl: 波A ru (Cyrillic)。用語は .project-guidance/IPAnalyzer_Pages_ru用語集.md に準拠。スクショは英語 (cap-en-auto)。
         - locale: ru
           name: Русский
@@ -205,6 +210,7 @@ plugins:
             A3. Image integration: A3. Интегрирование изображения
             A4. Symmetry information: A4. Сведения о симметрии
             A5. Scattering factor: A5. Фактор рассеяния
+            Release notes: Примечания к выпуску  # 261202Cl 追加
         # 260626Cl: 波B zh-Hans (簡体字)。partial alias = overrides/partials/languages/zh-Hans.html。
         #   lunr は zh-Hans 非対応 → search から自動除外 (情報ログ)。用語は IPAnalyzer_Pages_zh-Hans用語集.md に準拠。
         - locale: zh-Hans
@@ -228,6 +234,7 @@ plugins:
             A3. Image integration: A3. 图像积分
             A4. Symmetry information: A4. 对称性信息
             A5. Scattering factor: A5. 散射因子
+            Release notes: 版本说明  # 261202Cl 追加
         # 260626Cl: 波B zh-Hant (繁体字・台湾)。Material 内蔵 zh-Hant partial で動作 (alias 不要)。lunr 非対応で検索除外。
         #   ★zh-Hans の単純変換でなく台湾用語に一致 (繞射/巨集/視窗/偵測器/資訊/範例/函式/影格)。用語は IPAnalyzer_Pages_zh-Hant用語集.md に準拠。
         - locale: zh-Hant
@@ -251,6 +258,7 @@ plugins:
             A3. Image integration: A3. 影像積分
             A4. Symmetry information: A4. 對稱性資訊
             A5. Scattering factor: A5. 散射因子
+            Release notes: 版本說明  # 261202Cl 追加
         # 260626Cl: 波B ko。Material 内蔵 ko partial で動作。lunr 非対応で検索除外。用語は IPAnalyzer_Pages_ko用語集.md に準拠。
         - locale: ko
           name: 한국어
@@ -273,6 +281,7 @@ plugins:
             A3. Image integration: A3. 이미지 적분
             A4. Symmetry information: A4. 대칭 정보
             A5. Scattering factor: A5. 산란 인자
+            Release notes: 릴리스 노트  # 261202Cl 追加
         # 260626Cl: 波B pt (pt-BR 寄り綴り・要ネイティブ校閲)。用語は IPAnalyzer_Pages_pt用語集.md に準拠。
         - locale: pt
           name: Português
@@ -295,6 +304,7 @@ plugins:
             A3. Image integration: A3. Integração da imagem
             A4. Symmetry information: A4. Informação de simetria
             A5. Scattering factor: A5. Fator de espalhamento
+            Release notes: Notas de versão  # 261202Cl 追加
   # 260625Cl: 日本語ページのリネーム/移動履歴の redirect 用スロット (現状リネーム履歴は無いので空)。
   #   i18n の後に置くこと (i18n 適用後の File URL を解決させるため)。
   #   罠: 'foo.md':'foo/index.md' 形の自己ループ redirect を張らない (use_directory_urls で同一 URL)。
@@ -361,3 +371,5 @@ nav:
       - A3. Image integration: appendix/a3-image-integration.md
       - A4. Symmetry information: appendix/a4-symmetry-information.md
       - A5. Scattering factor: appendix/a5-scattering-factor.md
+  # 261202Cl 追加: 各版の詳細 (GitHub の Release ページは 1 行の要約とダウンロードだけにする)
+  - Release notes: release-notes.md
