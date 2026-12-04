@@ -2366,6 +2366,9 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                 Array.Clear(Ring.IsThresholdUnder);
             }
         }
+        // 261204Cl 追加: 積分領域の配列を空 (全画素が領域の中) にしたので、積分の核が画素を切る扇形も外して、表示と積分をそろえる
+        //   (次に IntegralArea_Changed → SetInsideArea が呼ばれると、その時の扇形がまた設定される)
+        Ring.RegionSector = default;
         pseudoBitmap = new PseudoBitmap(Ring.Intensity.ToArray(), SrcImgSize.Width)
         {
             Filter1 = [.. Ring.IsThresholdOver],
