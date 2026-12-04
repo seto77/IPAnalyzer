@@ -11,6 +11,7 @@ static class Version
     //260805Cl 表記統一: 版番と日付括弧の間にスペースを1つ入れる。⚠この行より上の行(このコメント含む)に半角スペース直後の『ver』を書かない (CI と旧版の更新チェックが History 先頭行より先に拾う)
     static public string History =
         "History" +
+        "\r\n ver3.984 (2026/12/04) Fixed a bug where a very thin integration sector (e.g. 0.01°) gave an all-zero profile." + // 261204Cl 追加
         "\r\n ver3.983 (2026/12/02) Improved 'Find Center' for images with background. Updated the shared libraries." + // 261202Cl 追加
         "\r\n ver3.982 (2026/11/30) Migrated to .NET 11 (the MSI version requires .NET Desktop Runtime 11.0). Added nine GUI languages, corrected unrolled images and their chi settings, made brute-force optimization much faster, and fixed many bugs. (see https://github.com/seto77/IPAnalyzer/issues/11)" + // 261130Cl 追加
         "\r\n ver3.981 (2026/06/25) GUIのバグ修正。多言語対応." +
