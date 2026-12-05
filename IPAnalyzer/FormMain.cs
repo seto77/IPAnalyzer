@@ -163,6 +163,27 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     /// PseudoBitmap を差し替えても使い回すので、差し替え時の旧 Image の Dispose からは除く</summary>
     private Bitmap mainViewBitmap, thumbViewBitmap;
 
+    /// <summary>261205Cl 追加: 主画面・サムネイルの控えの描画先。描画は表示していない控えの方にして、描き終えたら表示中の方 (mainViewBitmap / thumbViewBitmap) と入れ替える (<see cref="renderIntoBackBuffer"/>)。
+    /// 表示中の Bitmap は pictureBox.Image に入っているので、差し替え時の旧 Image の Dispose からは除かれる。控えは pictureBox.Image に入らない</summary>
+    private Bitmap mainViewBitmapBack, thumbViewBitmapBack;
+
+    /// <summary>261205Cl 追加: 表示中の Bitmap (front) は外さずに、表示していない控え (back) に drawingArea の範囲の pseudoBitmap を描いて返す (描けなければ null)。
+    /// 呼び出し側は、重ね描きをしてから返り値を pictureBox.Image に入れ、front と back を入れ替える。
+    /// 旧 (261125Cl) は表示中の Bitmap を外して (Image = null) から描いていた。RenderInto の Parallel.For を待つ間に UI スレッドがメッセージを処理するので、
+    /// そこで WM_PAINT が入ると背景の白だけが描かれ、画面が一瞬白く光った (手動マスクではマウス移動のたびに Draw するので目立つ。2026-12-05 作者が実機で確認)。
+    /// 控えに描けば、描いている間も前の絵が表示されたまま。描画中は控えがロックされるが、表示していないので Paint とは重ならない</summary>
+    private Bitmap renderIntoBackBuffer(PictureBox pictureBox, ref Bitmap front, ref Bitmap back, RectangleD drawingArea, Size viewSize)
+    {
+        if (ReferenceEquals(pictureBox.Image, back)) (front, back) = (back, front); // 念のため: 表示中の方には描かない
+        if (back == null || back.Width != viewSize.Width || back.Height != viewSize.Height || back.PixelFormat != pseudoBitmap.ImagePixelFormat)
+        {
+            var next = new Bitmap(viewSize.Width, viewSize.Height, pseudoBitmap.ImagePixelFormat); // 先に確保する (失敗しても前の Bitmap は生きたまま)
+            back?.Dispose(); // 表示していないので、すぐに破棄してよい
+            back = next;
+        }
+        return pseudoBitmap.RenderInto(drawingArea, back) ? back : null;
+    }
+
     /// <summary>261130Cl 追加 (issue #11): 最後に作った切り開き画像と、作ったときの条件 (2θ の開始・終了・ステップは rad)。
     /// 座標表示と PNG の目盛りは、今の設定値ではなくこの条件から求める (作成後に設定を変えても食い違わない)</summary>
     private (PseudoBitmap Image, double Start, double End, double Step, int ChiDivision, Ring.Rotation Rotation, Ring.Direction Direction) unrolled;
@@ -847,18 +868,23 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         //   大きさか画素形式が変わったときだけ作り直し、描画のたびの全画素 Clone をやめる。描画中はロックされるので、表示中なら先に外す
         var viewSize = scalablePictureBox.pictureBox.ClientSize;
         if (scalablePictureBox.Center.IsNaN || viewSize.Width <= 0 || viewSize.Height <= 0) return;
-        if (mainViewBitmap == null || mainViewBitmap.Width != viewSize.Width || mainViewBitmap.Height != viewSize.Height || mainViewBitmap.PixelFormat != pseudoBitmap.ImagePixelFormat)
-        {
-            var next = new Bitmap(viewSize.Width, viewSize.Height, pseudoBitmap.ImagePixelFormat); // 先に確保する (失敗しても前の Bitmap は生きたまま)
-            if (ReferenceEquals(scalablePictureBox.pictureBox.Image, mainViewBitmap)) scalablePictureBox.pictureBox.Image = null;
-            var previous = mainViewBitmap;
-            mainViewBitmap = next;
-            previous?.Dispose();
-        }
-        else if (ReferenceEquals(scalablePictureBox.pictureBox.Image, mainViewBitmap))
-            scalablePictureBox.pictureBox.Image = null;
-        if (!pseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(scalablePictureBox.Center, scalablePictureBox.Zoom, viewSize), mainViewBitmap)) return;
-        var bmp = mainViewBitmap;
+        #region 261205Cl 変更前: 表示中の Bitmap を外して (Image = null) から描いていたので、描いている間の WM_PAINT で画面が一瞬白く光った
+        //if (mainViewBitmap == null || mainViewBitmap.Width != viewSize.Width || mainViewBitmap.Height != viewSize.Height || mainViewBitmap.PixelFormat != pseudoBitmap.ImagePixelFormat)
+        //{
+        //    var next = new Bitmap(viewSize.Width, viewSize.Height, pseudoBitmap.ImagePixelFormat); // 先に確保する (失敗しても前の Bitmap は生きたまま)
+        //    if (ReferenceEquals(scalablePictureBox.pictureBox.Image, mainViewBitmap)) scalablePictureBox.pictureBox.Image = null;
+        //    var previous = mainViewBitmap;
+        //    mainViewBitmap = next;
+        //    previous?.Dispose();
+        //}
+        //else if (ReferenceEquals(scalablePictureBox.pictureBox.Image, mainViewBitmap))
+        //    scalablePictureBox.pictureBox.Image = null;
+        //if (!pseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(scalablePictureBox.Center, scalablePictureBox.Zoom, viewSize), mainViewBitmap)) return;
+        //var bmp = mainViewBitmap;
+        #endregion
+        // 261205Cl 変更: 表示していない控えに描く。表示中の絵は、下で差し替えるまでそのまま
+        var bmp = renderIntoBackBuffer(scalablePictureBox.pictureBox, ref mainViewBitmap, ref mainViewBitmapBack, PseudoBitmap.GetDrawingArea(scalablePictureBox.Center, scalablePictureBox.Zoom, viewSize), viewSize);
+        if (bmp == null) return;
         using var g = Graphics.FromImage(bmp); //260712Cl using化 (毎フレームの GDI ハンドル滞留を防止)
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -1000,7 +1026,10 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
         var oldImage = scalablePictureBox.pictureBox.Image; //260712Cl 旧 Bitmap を明示解放 (毎フレームの GDI/ネイティブメモリ滞留防止)
         scalablePictureBox.pictureBox.Image = bmp;
-        if (!ReferenceEquals(oldImage, bmp)) oldImage?.Dispose(); //GetImage が destBmp をキャッシュ再利用する将来実装でも、同一インスタンスは破棄しない (261124Cl: bmp は Clone した自前の Bitmap なので、oldImage も前回の自前の複製)
+        //if (!ReferenceEquals(oldImage, bmp)) oldImage?.Dispose(); //GetImage が destBmp をキャッシュ再利用する将来実装でも、同一インスタンスは破棄しない (261124Cl: bmp は Clone した自前の Bitmap なので、oldImage も前回の自前の複製) // 261205Cl 変更前
+        // 261205Cl 変更: 前に表示していた Bitmap は次の描画の控えになるので破棄しない (自前の 2 枚以外のときだけ破棄する)。表示した方を表示中、前の方を控えにする
+        if (oldImage != null && !ReferenceEquals(oldImage, mainViewBitmap) && !ReferenceEquals(oldImage, mainViewBitmapBack)) oldImage.Dispose();
+        (mainViewBitmap, mainViewBitmapBack) = (mainViewBitmapBack, mainViewBitmap); // bmp は控え (mainViewBitmapBack) だった
         scalablePictureBox.Refresh();
 
         //サムネイルに画像転送
@@ -1329,18 +1358,23 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         //   大きさか画素形式が変わったときだけ作り直し、描画のたびの全画素 Clone をやめる。描画中はロックされるので、表示中なら先に外す
         var viewSize = scalablePictureBoxThumbnail.pictureBox.ClientSize;
         if (scalablePictureBoxThumbnail.Center.IsNaN || viewSize.Width <= 0 || viewSize.Height <= 0) return;
-        if (thumbViewBitmap == null || thumbViewBitmap.Width != viewSize.Width || thumbViewBitmap.Height != viewSize.Height || thumbViewBitmap.PixelFormat != pseudoBitmap.ImagePixelFormat)
-        {
-            var next = new Bitmap(viewSize.Width, viewSize.Height, pseudoBitmap.ImagePixelFormat); // 先に確保する (失敗しても前の Bitmap は生きたまま)
-            if (ReferenceEquals(scalablePictureBoxThumbnail.pictureBox.Image, thumbViewBitmap)) scalablePictureBoxThumbnail.pictureBox.Image = null;
-            var previous = thumbViewBitmap;
-            thumbViewBitmap = next;
-            previous?.Dispose();
-        }
-        else if (ReferenceEquals(scalablePictureBoxThumbnail.pictureBox.Image, thumbViewBitmap))
-            scalablePictureBoxThumbnail.pictureBox.Image = null;
-        if (!pseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(scalablePictureBoxThumbnail.Center, scalablePictureBoxThumbnail.Zoom, viewSize), thumbViewBitmap)) return;
-        var bmp = thumbViewBitmap;
+        #region 261205Cl 変更前: 表示中の Bitmap を外して (Image = null) から描いていた (主画面の Draw と同じく、描いている間の WM_PAINT で一瞬白く光る)
+        //if (thumbViewBitmap == null || thumbViewBitmap.Width != viewSize.Width || thumbViewBitmap.Height != viewSize.Height || thumbViewBitmap.PixelFormat != pseudoBitmap.ImagePixelFormat)
+        //{
+        //    var next = new Bitmap(viewSize.Width, viewSize.Height, pseudoBitmap.ImagePixelFormat); // 先に確保する (失敗しても前の Bitmap は生きたまま)
+        //    if (ReferenceEquals(scalablePictureBoxThumbnail.pictureBox.Image, thumbViewBitmap)) scalablePictureBoxThumbnail.pictureBox.Image = null;
+        //    var previous = thumbViewBitmap;
+        //    thumbViewBitmap = next;
+        //    previous?.Dispose();
+        //}
+        //else if (ReferenceEquals(scalablePictureBoxThumbnail.pictureBox.Image, thumbViewBitmap))
+        //    scalablePictureBoxThumbnail.pictureBox.Image = null;
+        //if (!pseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(scalablePictureBoxThumbnail.Center, scalablePictureBoxThumbnail.Zoom, viewSize), thumbViewBitmap)) return;
+        //var bmp = thumbViewBitmap;
+        #endregion
+        // 261205Cl 変更: 表示していない控えに描く。表示中の絵は、下で差し替えるまでそのまま
+        var bmp = renderIntoBackBuffer(scalablePictureBoxThumbnail.pictureBox, ref thumbViewBitmap, ref thumbViewBitmapBack, PseudoBitmap.GetDrawingArea(scalablePictureBoxThumbnail.Center, scalablePictureBoxThumbnail.Zoom, viewSize), viewSize);
+        if (bmp == null) return;
         using var g = Graphics.FromImage(bmp); //260712Cl using化
         g.SmoothingMode = SmoothingMode.AntiAlias;
         //if (thumbnailmode) // 261130Cl 変更前
@@ -1365,7 +1399,10 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
         var oldImage = scalablePictureBoxThumbnail.pictureBox.Image; //260712Cl 旧 Bitmap を明示解放
         scalablePictureBoxThumbnail.pictureBox.Image = bmp;
-        if (!ReferenceEquals(oldImage, bmp)) oldImage?.Dispose(); //GetImage のキャッシュ再利用でも同一インスタンスは破棄しない
+        //if (!ReferenceEquals(oldImage, bmp)) oldImage?.Dispose(); //GetImage のキャッシュ再利用でも同一インスタンスは破棄しない // 261205Cl 変更前
+        // 261205Cl 変更: 前に表示していた Bitmap は次の描画の控えになるので破棄しない (自前の 2 枚以外のときだけ破棄する)。表示した方を表示中、前の方を控えにする
+        if (oldImage != null && !ReferenceEquals(oldImage, thumbViewBitmap) && !ReferenceEquals(oldImage, thumbViewBitmapBack)) oldImage.Dispose();
+        (thumbViewBitmap, thumbViewBitmapBack) = (thumbViewBitmapBack, thumbViewBitmap); // bmp は控え (thumbViewBitmapBack) だった
     }
 
     #endregion
