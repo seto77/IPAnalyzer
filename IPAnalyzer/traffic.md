@@ -1,6 +1,6 @@
 # Traffic Data: IPAnalyzer
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## Views
 
@@ -19,7 +19,6 @@ Last updated: 2026-12-14
 | 2026-12-04 | 3 | 3 |
 | 2026-12-03 | 5 | 3 |
 | 2026-12-02 | 13 | 9 |
-| 2026-12-01 | 4 | 4 |
 
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
@@ -74,7 +73,6 @@ Last updated: 2026-12-14
 | 2026-12-04 | 16 | 7 |
 | 2026-12-03 | 20 | 14 |
 | 2026-12-02 | 62 | 29 |
-| 2026-12-01 | 11 | 5 |
 
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
@@ -117,11 +115,11 @@ Last updated: 2026-12-14
 ### Weekly (最大2週保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-W51 | yseto.net | 29 | 20 |
-| 2026-W51 | github.com | 13 | 7 |
-| 2026-W51 | Google | 2 | 2 |
-| 2026-W51 | Bing | 2 | 1 |
-| 2026-W51 | tooomm.github.io | 1 | 1 |
+| 2026-W51 | yseto.net | 58 | 40 |
+| 2026-W51 | github.com | 26 | 14 |
+| 2026-W51 | Google | 4 | 4 |
+| 2026-W51 | Bing | 4 | 2 |
+| 2026-W51 | tooomm.github.io | 2 | 2 |
 | 2026-W50 | yseto.net | 131 | 102 |
 | 2026-W50 | github.com | 84 | 36 |
 | 2026-W50 | Google | 12 | 12 |
@@ -133,13 +131,13 @@ Last updated: 2026-12-14
 ### Monthly (最大3か月保持)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026-12 | yseto.net | 299 | 220 |
-| 2026-12 | github.com | 169 | 70 |
-| 2026-12 | Google | 26 | 26 |
+| 2026-12 | yseto.net | 328 | 240 |
+| 2026-12 | github.com | 182 | 77 |
+| 2026-12 | Google | 28 | 28 |
 | 2026-12 | seto77.github.io | 24 | 12 |
-| 2026-12 | tooomm.github.io | 13 | 13 |
+| 2026-12 | tooomm.github.io | 14 | 14 |
 | 2026-12 | Baidu | 12 | 12 |
-| 2026-12 | Bing | 4 | 2 |
+| 2026-12 | Bing | 6 | 3 |
 | 2026-11 | yseto.net | 489 | 374 |
 | 2026-11 | github.com | 190 | 119 |
 | 2026-11 | aocr.org | 95 | 95 |
@@ -158,18 +156,18 @@ Last updated: 2026-12-14
 ### Yearly (無制限)
 | Period | Referrer | Total Count | Unique |
 | ---- | ---- | ---- | ---- |
-| 2026 | yseto.net | 3938 | 2618 |
-| 2026 | github.com | 1232 | 703 |
-| 2026 | Google | 801 | 414 |
+| 2026 | yseto.net | 3967 | 2638 |
+| 2026 | github.com | 1245 | 710 |
+| 2026 | Google | 803 | 416 |
 | 2026 | seto77.github.io | 296 | 200 |
 | 2026 | aocr.org | 195 | 195 |
-| 2026 | Bing | 124 | 81 |
+| 2026 | Bing | 126 | 82 |
 | 2026 | kyoiku-kenkyudb.omu.ac.jp | 82 | 40 |
 | 2026 | Baidu | 81 | 40 |
 | 2026 | DuckDuckGo | 32 | 23 |
 | 2026 | github-wiki-see.page | 14 | 14 |
+| 2026 | tooomm.github.io | 14 | 14 |
 | 2026 | chatgpt.com | 13 | 13 |
-| 2026 | tooomm.github.io | 13 | 13 |
 | 2026 | ya.ru | 10 | 10 |
 
 ## Popular Paths
@@ -177,16 +175,16 @@ Last updated: 2026-12-14
 ### Weekly (最大2週保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-W51 | /seto77/IPAnalyzer | Overview | 20 | 13 |
-| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 18 | 13 |
-| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 12 | 10 |
-| 2026-W51 | /seto77/IPAnalyzer/releases | /releases | 6 | 3 |
-| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 4 | 4 |
-| 2026-W51 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 4 | 2 |
-| 2026-W51 | /seto77/IPAnalyzer/actions | /actions | 3 | 3 |
-| 2026-W51 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 3 | 3 |
-| 2026-W51 | /seto77/IPAnalyzer/issues | /issues | 3 | 3 |
-| 2026-W51 | /seto77/IPAnalyzer/commits/master | /commits/master | 2 | 1 |
+| 2026-W51 | /seto77/IPAnalyzer | Overview | 40 | 26 |
+| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 36 | 26 |
+| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 24 | 20 |
+| 2026-W51 | /seto77/IPAnalyzer/releases | /releases | 12 | 6 |
+| 2026-W51 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 8 | 8 |
+| 2026-W51 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 8 | 4 |
+| 2026-W51 | /seto77/IPAnalyzer/actions | /actions | 6 | 6 |
+| 2026-W51 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 6 | 6 |
+| 2026-W51 | /seto77/IPAnalyzer/issues | /issues | 6 | 6 |
+| 2026-W51 | /seto77/IPAnalyzer/commits/master | /commits/master | 4 | 2 |
 | 2026-W50 | /seto77/IPAnalyzer | Overview | 140 | 73 |
 | 2026-W50 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 72 | 60 |
 | 2026-W50 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 54 | 12 |
@@ -202,17 +200,17 @@ Last updated: 2026-12-14
 ### Monthly (最大3か月保持)
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
-| 2026-12 | /seto77/IPAnalyzer | Overview | 301 | 164 |
+| 2026-12 | /seto77/IPAnalyzer | Overview | 321 | 177 |
 | 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.981 | /releases/tag/v.3.981 | 174 | 114 |
-| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 128 | 106 |
-| 2026-12 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 109 | 26 |
-| 2026-12 | /seto77/IPAnalyzer/issues | /issues | 85 | 37 |
-| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 63 | 50 |
-| 2026-12 | /seto77/IPAnalyzer/releases | /releases | 62 | 38 |
-| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 47 | 47 |
-| 2026-12 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 40 | 40 |
-| 2026-12 | /seto77/IPAnalyzer/actions | /actions | 28 | 28 |
-| 2026-12 | /seto77/IPAnalyzer/commits/master | /commits/master | 18 | 7 |
+| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 140 | 116 |
+| 2026-12 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 113 | 28 |
+| 2026-12 | /seto77/IPAnalyzer/issues | /issues | 88 | 40 |
+| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 81 | 63 |
+| 2026-12 | /seto77/IPAnalyzer/releases | /releases | 68 | 41 |
+| 2026-12 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 51 | 51 |
+| 2026-12 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 43 | 43 |
+| 2026-12 | /seto77/IPAnalyzer/actions | /actions | 31 | 31 |
+| 2026-12 | /seto77/IPAnalyzer/commits/master | /commits/master | 20 | 8 |
 | 2026-12 | /seto77/IPAnalyzer/blob/master/IPAnalyzer/doc/IPAnalyzerManual(ja).pdf | /blob/master/IPAnalyzer/doc/IPAnalyzerManual(ja).pdf | 6 | 3 |
 | 2026-12 | /seto77/IPAnalyzer/tree/v.3.981 | /tree/v.3.981 | 2 | 1 |
 | 2026-11 | /seto77/IPAnalyzer/releases/tag/v.3.981 | /releases/tag/v.3.981 | 608 | 469 |
@@ -267,30 +265,30 @@ Last updated: 2026-12-14
 | Period | Path | Title | Total Count | Unique |
 | ---- | ---- | ---- | ---- | ---- |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.981 | /releases/tag/v.3.981 | 2415 | 1916 |
-| 2026 | /seto77/IPAnalyzer | Overview | 2314 | 1608 |
+| 2026 | /seto77/IPAnalyzer | Overview | 2334 | 1621 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.977 | /releases/tag/v.3.977 | 808 | 583 |
 | 2026 | /seto77/IPAnalyzer/tags | /tags | 490 | 27 |
-| 2026 | /seto77/IPAnalyzer/releases | /releases | 451 | 285 |
+| 2026 | /seto77/IPAnalyzer/releases | /releases | 457 | 288 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.980 | /releases/tag/v.3.980 | 242 | 180 |
+| 2026 | /seto77/IPAnalyzer/issues | /issues | 195 | 123 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.979 | /releases/tag/v.3.979 | 193 | 166 |
-| 2026 | /seto77/IPAnalyzer/issues | /issues | 192 | 120 |
 | 2026 | /seto77/IPAnalyzer/tree/master/IPAnalyzer | /tree/master/IPAnalyzer | 180 | 149 |
 | 2026 | /seto77/IPAnalyzer/pulls | /pulls | 175 | 136 |
 | 2026 | /seto77/IPanalyzer | Overview | 161 | 123 |
-| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 128 | 106 |
-| 2026 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 109 | 26 |
+| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.983 | /releases/tag/v.3.983 | 140 | 116 |
+| 2026 | /seto77/IPAnalyzer/issues/11 | /issues/11 | 113 | 28 |
 | 2026 | /seto77/IPAnalyzer/tree/master | /tree/master | 97 | 75 |
-| 2026 | /seto77/IPAnalyzer/actions | /actions | 91 | 91 |
-| 2026 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 78 | 78 |
+| 2026 | /seto77/IPAnalyzer/actions | /actions | 94 | 94 |
+| 2026 | /seto77/IPAnalyzer/blob/master/REQUIREMENT.rtf | /blob/master/REQUIREMENT.rtf | 81 | 81 |
+| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 81 | 63 |
 | 2026 | /seto77/IPAnalyzer/blob/master/LICENSE.rtf | /blob/master/LICENSE.rtf | 76 | 76 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.974 | /releases/tag/v.3.974 | 75 | 42 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.978 | /releases/tag/v.3.978 | 70 | 56 |
 | 2026 | /seto77/IPAnalyzer/wiki | /wiki | 67 | 67 |
 | 2026 | /seto77/IPAnalyzer/wiki/Macro-examples | /wiki/Macro-examples | 64 | 34 |
-| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.984 | /releases/tag/v.3.984 | 63 | 50 |
 | 2026 | /seto77/IPAnalyzer/tree/master/IPAnalyzerSetup | /tree/master/IPAnalyzerSetup | 62 | 59 |
 | 2026 | /seto77/IPAnalyzer/blob/master/README.md | /blob/master/README.md | 58 | 58 |
-| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 47 | 47 |
+| 2026 | /seto77/IPAnalyzer/releases/tag/v.3.982 | /releases/tag/v.3.982 | 51 | 51 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.973 | /releases/tag/v.3.973 | 45 | 24 |
 | 2026 | /seto77/IPAnalyzer/blob/621aafb5/Crystallography.Controls/Crystallography.Controls.csproj | /blob/621aafb5/Crystallography.Controls/Crystallography.Controls.csproj | 42 | 42 |
 | 2026 | /seto77/IPAnalyzer/blob/621aafb5/Crystallography/Crystallography.csproj | /blob/621aafb5/Crystallography/Crystallography.csproj | 42 | 42 |
@@ -303,10 +301,10 @@ Last updated: 2026-12-14
 | 2026 | /seto77/IPAnalyzer/tree/master/IPAnalyzer/doc | /tree/master/IPAnalyzer/doc | 25 | 25 |
 | 2026 | /seto77/IPAnalyzer/stargazers | /stargazers | 24 | 24 |
 | 2026 | /seto77/IPAnalyzer/pull/9 | /pull/9 | 22 | 22 |
+| 2026 | /seto77/IPAnalyzer/commits/master | /commits/master | 20 | 8 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.975 | /releases/tag/v.3.975 | 19 | 19 |
 | 2026 | /seto77/IPAnalyzer/releases/tag/v.3.976 | /releases/tag/v.3.976 | 19 | 19 |
 | 2026 | /seto77/IPAnalyzer/blob/master/Crystallography.Controls/Macro/FormMacro.Designer.cs | /blob/master/Crystallography.Controls/Macro/FormMacro.Designer.cs | 19 | 11 |
-| 2026 | /seto77/IPAnalyzer/commits/master | /commits/master | 18 | 7 |
 | 2026 | /seto77/IPAnalyzer/blob/master/IPAnalyzerSetup/EnableLaunchApplication.js | /blob/master/IPAnalyzerSetup/EnableLaunchApplication.js | 14 | 14 |
 | 2026 | /seto77/IPAnalyzer/tree/v.3.980/IPAnalyzer | /tree/v.3.980/IPAnalyzer | 14 | 4 |
 | 2026 | /seto77/IPAnalyzer/wiki/Find-parameter-(brute-force) | /wiki/Find-parameter-(brute-force) | 14 | 14 |
@@ -367,11 +365,11 @@ Last updated: 2026-12-14
 
 | Release Tag | Release Date | Asset Name | Download Count |
 | ---- | ---- | ---- | ---- |
-| v.3.984 | 2026-12-04 | IPAnalyzer-setup.msi | 41 |
-| v.3.984 | 2026-12-04 | IPAnalyzer-setup_arm64.msi | 2 |
+| v.3.984 | 2026-12-04 | IPAnalyzer-setup.msi | 47 |
+| v.3.984 | 2026-12-04 | IPAnalyzer-setup_arm64.msi | 4 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984.zip | 7 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984_arm64.zip | 2 |
-| v.3.984 | 2026-12-04 | IPAnalyzerSetup.msi | 3 |
+| v.3.984 | 2026-12-04 | IPAnalyzerSetup.msi | 7 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-setup.msi | 20 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-setup_arm64.msi | 6 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-v.3.983.zip | 5 |
@@ -418,13 +416,14 @@ Last updated: 2026-12-14
 | v.3.955 | 2023-12-13 | IPAnalyzerSetup.msi | 107 |
 | v.3.953 | 2023-11-29 | IPAnalyzerSetup.msi | 55 |
 
-**TOTAL: 2278**
+**TOTAL: 2290**
 
 ## Stats
 
 ### Daily (最大14日保持)
 | Date | Stars | Forks | Open Issues | Watchers |
 | ---- | ---- | ---- | ---- | ---- |
+| 2026-12-15 | 12 | 3 | 0 | 3 |
 | 2026-12-14 | 12 | 3 | 0 | 3 |
 | 2026-12-13 | 12 | 3 | 0 | 3 |
 | 2026-12-12 | 12 | 3 | 0 | 3 |
@@ -437,7 +436,6 @@ Last updated: 2026-12-14
 | 2026-12-04 | 12 | 3 | 0 | 3 |
 | 2026-12-03 | 12 | 3 | 0 | 3 |
 | 2026-12-02 | 12 | 3 | 0 | 3 |
-| 2026-12-01 | 12 | 3 | 0 | 3 |
 
 ### Weekly (最大14週保持)
 | Period | Stars | Forks | Open Issues | Watchers |
@@ -475,4 +473,4 @@ Last updated: 2026-12-14
 | ---- | ---- | ---- | ---- | ---- |
 | 2026 | 12 | 3 | 0 | 3 |
 
-<!-- meta: last_collected_paths=2026-12-14 last_collected_referrers=2026-12-14 -->
+<!-- meta: last_collected_paths=2026-12-15 last_collected_referrers=2026-12-15 -->
