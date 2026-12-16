@@ -375,7 +375,7 @@ Last updated: 2026-12-16
 
 | Release Tag | Release Date | Asset Name | Download Count |
 | ---- | ---- | ---- | ---- |
-| v.3.984 | 2026-12-04 | IPAnalyzer-setup.msi | 47 |
+| v.3.984 | 2026-12-04 | IPAnalyzer-setup.msi | 50 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-setup_arm64.msi | 4 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984.zip | 8 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984_arm64.zip | 2 |
@@ -426,7 +426,7 @@ Last updated: 2026-12-16
 | v.3.955 | 2023-12-13 | IPAnalyzerSetup.msi | 107 |
 | v.3.953 | 2023-11-29 | IPAnalyzerSetup.msi | 55 |
 
-**TOTAL: 2291**
+**TOTAL: 2294**
 
 ## Stats
 
