@@ -91,7 +91,21 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     }
 
     /// <summary>画像読み込みダイアログを開く (Macro 用ラッパー) 260414Cl 追加</summary>
-    public void OpenImageDialog() => readImageToolStripMenuItem_Click(this, EventArgs.Empty);
+    //public void OpenImageDialog() => readImageToolStripMenuItem_Click(this, EventArgs.Empty); // 261217Cl 変更前
+    /// <summary>画像を選ぶダイアログを開いて読み込む</summary>
+    /// <returns>261217Cl 追加 (N2-131): 選んだ画像を読めたら true、読めなければ false、ダイアログを取り消したら null</returns>
+    public bool? OpenImageDialog()
+    {
+        // 261217Cl 変更: 旧 readImageToolStripMenuItem_Click の中身をここへ移し、読み込みの成否を返す
+        var dlg = new OpenFileDialog { Filter = ImageIO.FilterString + "|All files(*.*)|*.*", FilterIndex = filterIndex };
+        if (initialImageDirectory != "")
+            dlg.InitialDirectory = initialImageDirectory;
+        if (dlg.ShowDialog() != DialogResult.OK) return null;
+        var read = ReadImage(dlg.FileName);
+        filterIndex = dlg.FilterIndex;
+        initialImageDirectory = Path.GetDirectoryName(dlg.FileName);
+        return read;
+    }
 
     /// <summary>グラデーションの正/負反転 (true: Negative) 260414Cl 追加</summary>
     public bool IsNegativeGradient
@@ -778,7 +792,8 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             // 261130Cl 変更: 明るさは Linear にし、ダイレクトスポットを画像の実際の中心に合わせる (レジストリの値のままだと、マニュアルの画像で中心が大きくずれていた)
             if (sample != null)
             {
-                ReadImage(sample);
+                //ReadImage(sample); // 261217Cl 変更前
+                if (!ReadImage(sample)) return false; // 261217Cl 変更 (N2-132): 読めなければ撮影の準備は失敗 (空のまま撮影する)
                 comboBoxScale1.SelectedIndex = 1;
                 comboBoxScaleLine.SelectedIndex = 1; // 目盛線は粗く (未選択のままだと細かい角度のラベルが重なる)
                 if (System.IO.Path.GetFileName(sample).StartsWith("CeO2_変換前", StringComparison.Ordinal))
@@ -2097,20 +2112,21 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="e"></param>
-    private void readImageToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        var dlg = new OpenFileDialog { Filter = ImageIO.FilterString + "|All files(*.*)|*.*", FilterIndex = filterIndex };
-
-        if (initialImageDirectory != "")
-            dlg.InitialDirectory = initialImageDirectory;
-
-        if (dlg.ShowDialog() == DialogResult.OK)
-        {
-            ReadImage(dlg.FileName);
-            filterIndex = dlg.FilterIndex;
-            initialImageDirectory = Path.GetDirectoryName(dlg.FileName);
-        }
-    }
+    //private void readImageToolStripMenuItem_Click(object sender, EventArgs e) // 261217Cl 変更前 (中身は OpenImageDialog へ移した)
+    //{
+    //    var dlg = new OpenFileDialog { Filter = ImageIO.FilterString + "|All files(*.*)|*.*", FilterIndex = filterIndex };
+    //
+    //    if (initialImageDirectory != "")
+    //        dlg.InitialDirectory = initialImageDirectory;
+    //
+    //    if (dlg.ShowDialog() == DialogResult.OK)
+    //    {
+    //        ReadImage(dlg.FileName);
+    //        filterIndex = dlg.FilterIndex;
+    //        initialImageDirectory = Path.GetDirectoryName(dlg.FileName);
+    //    }
+    //}
+    private void readImageToolStripMenuItem_Click(object sender, EventArgs e) => OpenImageDialog(); // 261217Cl 変更 (N2-131)
 
     //260712Cl 削除: ラムダ Invoke 化に伴い不要 (旧: delegate void ReadImageCallBack(string fileName, bool? flag = null);)
     /// <summary>
@@ -2118,11 +2134,14 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
     /// </summary>
     /// <param name="fn"></param>
     /// <param name="flag"></param>
-    public void ReadImage(string fn, bool? flag = null)
+    //public void ReadImage(string fn, bool? flag = null) // 261217Cl 変更前
+    /// <returns>261217Cl 追加 (N2-118): 読めたら true。ファイルが無い・読めないときは false (前の画像のまま)</returns>
+    public bool ReadImage(string fn, bool? flag = null)
     {
         //260712Cl SkipDrawing 設定より前にファイル有無を判定 (旧: SkipDrawing=true の後だったため、
         //         不存在 return で SkipDrawing が true のまま残り以降の Draw() が全て無効化されていた)
-        if (fn != "ClipBoard.ipa" && !File.Exists(fn)) return;  // ファイルの有無をチェック
+        //if (fn != "ClipBoard.ipa" && !File.Exists(fn)) return;  // ファイルの有無をチェック // 261217Cl 変更前
+        if (fn != "ClipBoard.ipa" && !File.Exists(fn)) return false;  // ファイルの有無をチェック // 261217Cl 変更 (N2-118)
 
         //SkipDrawing = true;// 261112Cl 変更前: InvokeRequired の判定より前だったため、監視スレッドから UI のプロパティを書いていた (下の Invoke の後へ移動)
 
@@ -2133,8 +2152,9 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         if (InvokeRequired)//別スレッド(ファイル更新監視スレッド)から呼び出されたとき
         {
             //260712Cl カスタムデリゲート ReadImageCallBack + object[] ボックス化をラムダ Invoke に近代化
-            Invoke(() => ReadImage(fn, flag));
-            return;
+            //Invoke(() => ReadImage(fn, flag)); // 261217Cl 変更前 (2 行)
+            //return;
+            return Invoke(() => ReadImage(fn, flag)); // 261217Cl 変更 (N2-118): 成否を呼び出し元へ返す
         }
         SkipDrawing = true;// 261112Cl 変更: UI スレッドに移ってから設定する
 
@@ -2165,7 +2185,14 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
         var justBeforeMax = trackBarAdvancedMaxInt.Value;
 
 
-        if (!ImageIO.ReadImage(fn, flag))
+        //if (!ImageIO.ReadImage(fn, flag)) // 261217Cl 変更前
+        // 261217Cl 変更 (N2-128): 読み込みの例外 (壊れたファイルなど) も失敗として扱い、下で描画・状態を戻す (以前は SkipDrawing などが戻らないまま例外が抜けた)。
+        //   ImageIO.ReadImage は例外のときも Ring の状態を読込前へ戻してから投げる
+        string readError = null;
+        bool read;
+        try { read = ImageIO.ReadImage(fn, flag); }
+        catch (Exception ex) { read = false; readError = ex.Message; }
+        if (!read)
         {
             SkipDrawing = false; //260712Cl 読込失敗時も描画を再開できるよう復帰 (旧: SkipDrawing が true のまま残っていた)
             // 261124Cl 追加 (C19): 共有側 (Crystallography 620d8f2) は失敗時に Ring (連番データなど) を読込前へ戻すので、
@@ -2173,7 +2200,9 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             IsImageReady = justBeforeIsImageReady;
             toolStripButtonImageSequence.Enabled = justBeforeSequenceEnabled;
             toolStripButtonImageSequence.Checked = justBeforeSequenceChecked;
-            return;
+            toolStripStatusLabel.Text = Crystallography.Localization.Loc(en: "Failed to read the image: ", ja: "画像を読めなかった: ") + fn + (readError == null ? "" : $" ({readError})"); // 261217Cl 追加 (N2-118): 前の画像のままであることを知らせる
+            //return; // 261217Cl 変更前
+            return false; // 261217Cl 変更 (N2-118)
         }
 
         string ext = Path.GetExtension(fn).TrimStart('.').ToLower(); //260712Cl TrimStart(char[])→TrimStart(char) で配列割り当て回避
@@ -2331,6 +2360,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
 
         if (FormAutoProc.checkBoxAutoAfterLoad.Checked)
             FormAutoProc.ExecuteAutoProcedure();
+        return true; // 261217Cl 追加 (N2-118)
     }
 
     public void SetInformation()
@@ -3014,7 +3044,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                     FormProperty.CameraLength1 = DiffractionOptics.ParseNumber(prm.CameraLength1); // 261105Cl 変更
 
                 //Direct Spot Position
-                if (FormParameterOption.CenterPositionChecked && prm.DirectSpotX != null)
+                if (FormParameterOption.CenterPositionChecked && prm.DirectSpotX != null && prm.DirectSpotY != null) // 261217Cl 変更 (N1-22): 対の両方があるときだけ (旧は X だけを見て、Y が無いと ParseNumber(null) の例外で読み込みが途中で止まった)
                     //FormProperty.DirectSpotPosition = new PointD(Convert.ToDouble(prm.DirectSpotX), Convert.ToDouble(prm.DirectSpotY)); // 261105Cl 変更前
                     FormProperty.DirectSpotPosition = new PointD(DiffractionOptics.ParseNumber(prm.DirectSpotX), DiffractionOptics.ParseNumber(prm.DirectSpotY)); // 261105Cl 変更
             }
@@ -3028,7 +3058,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
                     FormProperty.CameraLength2 = DiffractionOptics.ParseNumber(prm.CameraLength2); // 261105Cl 変更
 
                 //Foot Position
-                if (FormParameterOption.CenterPositionChecked && prm.FootX != null)
+                if (FormParameterOption.CenterPositionChecked && prm.FootX != null && prm.FootY != null) // 261217Cl 変更 (N1-22)
                     //FormProperty.FootPosition = new PointD(Convert.ToDouble(prm.FootX), Convert.ToDouble(prm.FootY)); // 261105Cl 変更前
                     FormProperty.FootPosition = new PointD(DiffractionOptics.ParseNumber(prm.FootX), DiffractionOptics.ParseNumber(prm.FootY)); // 261105Cl 変更
             }
@@ -3070,14 +3100,14 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             //PixelShape
             if (FormParameterOption.PixelShapeChecked)
             {
-                if (prm.pixSizeX != null)
+                if (prm.pixSizeX != null && prm.pixSizeY != null) // 261217Cl 変更 (N1-22)
                 {
                     //FormProperty.numericBoxPixelSizeX.Text = prm.pixSizeX; // 261105Cl 変更前
                     FormProperty.numericBoxPixelSizeX.Value = DiffractionOptics.ParseNumber(prm.pixSizeX); // 261105Cl 変更
                     //FormProperty.numericBoxPixelSizeY.Text = prm.pixSizeY; // 261105Cl 変更前
                     FormProperty.numericBoxPixelSizeY.Value = DiffractionOptics.ParseNumber(prm.pixSizeY); // 261105Cl 変更
                 }
-                else if (prm.pixSize != null)
+                else if (prm.pixSize != null && prm.aspectRatio != null) // 261217Cl 変更 (N1-22)
                 {
                     //FormProperty.numericBoxPixelSizeX.Text = prm.pixSize; // 261105Cl 変更前
                     FormProperty.numericBoxPixelSizeX.Value = DiffractionOptics.ParseNumber(prm.pixSize); // 261105Cl 変更
@@ -3090,7 +3120,7 @@ public partial class FormMain : FormBase //260604Cl FormBase 継承に変更
             }
 
             //TiltCorrection
-            if (FormParameterOption.TiltCorrectionChecked && prm.tiltPhi != null)
+            if (FormParameterOption.TiltCorrectionChecked && prm.tiltPhi != null && prm.tiltTau != null) // 261217Cl 変更 (N1-22)
             {
                 //FormProperty.numericBoxTiltPhi.Text = prm.tiltPhi; // 261105Cl 変更前
                 FormProperty.numericBoxTiltPhi.Value = DiffractionOptics.ParseNumber(prm.tiltPhi); // 261105Cl 変更

@@ -45,6 +45,8 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
     public double WaveLength, FilmDistanceDiscrepancy, AspectRatio, Ksi;
 
     public double FilmDistanceDev, WaveLengthDev, PixSizeXDev, PixSizeYDev, KsiDev;
+    private bool pixelShapeFailed; // 261217Cl 追加 (N2-65): この精密化でピクセルの形を求められなかった (完了の表示で知らせる)
+    private string refineStopReason; // 261217Cl 追加 (N2-122): 精密化を自動で止めた理由 (利用者の取り消しでは null)
 
     public int numSG;
 
@@ -1189,10 +1191,11 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         //OpenFileDialog dlg = new OpenFileDialog();
         //dlg.Filter = ImageIO.FilterString;
         using var dlg = new OpenFileDialog { Filter = ImageIO.FilterString };//260413Cl
-        if (dlg.ShowDialog() == DialogResult.OK)
-            formMain.ReadImage(dlg.FileName);
-        else
-            return;
+        //if (dlg.ShowDialog() == DialogResult.OK) // 261217Cl 変更前
+        //    formMain.ReadImage(dlg.FileName);
+        //else
+        //    return;
+        if (dlg.ShowDialog() != DialogResult.OK || !formMain.ReadImage(dlg.FileName)) return; // 261217Cl 変更 (N2-118): 読めなければ欄を変えない
         textBoxPrimaryFileName.Text = dlg.FileName;
         if (formMain.SequentialImageMode && Ring.SequentialImageIntensities.Count >= 2)
         {
@@ -1214,10 +1217,11 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         //OpenFileDialog dlg = new OpenFileDialog();
         //dlg.Filter = ImageIO.FilterString;
         using var dlg = new OpenFileDialog { Filter = ImageIO.FilterString };//260413Cl
-        if (dlg.ShowDialog() == DialogResult.OK)
-            formMain.ReadImage(dlg.FileName);
-        else
-            return;
+        //if (dlg.ShowDialog() == DialogResult.OK) // 261217Cl 変更前
+        //    formMain.ReadImage(dlg.FileName);
+        //else
+        //    return;
+        if (dlg.ShowDialog() != DialogResult.OK || !formMain.ReadImage(dlg.FileName)) return; // 261217Cl 変更 (N2-118): 読めなければ欄を変えない
         textBoxSecondaryFileName.Text = dlg.FileName;
 
         if (formMain.SequentialImageMode && Ring.SequentialImageIntensities.Count >= 2)
@@ -1266,7 +1270,13 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
 
         this.Enabled = false;
 //           if (formMain.FilePath + formMain.FileName != textBoxPrimaryFileName.Text)
-        SetImage(true);
+        //SetImage(true); // 261217Cl 変更前
+        if (!SetImage(true)) // 261217Cl 変更 (N2-118・N2-126): 読めなければ前の画像でプロファイルを作らず、画面を戻してからこのフォームの状態欄で知らせる
+        {
+            this.Enabled = true; resetHorizontalMode();
+            toolStripStatusLabel1.Text = Crystallography.Localization.Loc(en: "Failed to read the image: ", ja: "画像を読めなかった: ") + textBoxPrimaryFileName.Text;
+            return;
+        }
         SetInitialIntegralProperty(true, false);
         //設定したIPにしたがってプロファイルをげっと
         dp[0].SourceProfile = Ring.GetProfile(IP);
@@ -1290,7 +1300,13 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
 
         this.Enabled = false;
  //       if (formMain.FilePath + formMain.FileName != textBoxSecondaryFileName.Text)
-            SetImage(false);
+            //SetImage(false); // 261217Cl 変更前
+        if (!SetImage(false)) // 261217Cl 変更 (N2-118・N2-126)
+        {
+            this.Enabled = true; resetHorizontalMode();
+            toolStripStatusLabel1.Text = Crystallography.Localization.Loc(en: "Failed to read the image: ", ja: "画像を読めなかった: ") + textBoxSecondaryFileName.Text;
+            return;
+        }
         SetInitialIntegralProperty(false, false);
 
         //設定したIPにしたがってプロファイルをげっと
@@ -1317,7 +1333,9 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
     /// 同時に画像の幅、高さをIPに設定します。マスク情報も設定します。
     /// </summary>
     /// <param name="filename"></param>
-    public void SetImage(bool isPrimary)
+    /// <returns>261217Cl 追加 (N2-118): 画像を読めなかった (前の画像のまま) ときは false</returns>
+    //public void SetImage(bool isPrimary) // 261217Cl 変更前
+    public bool SetImage(bool isPrimary)
     {
         //sequentialImageの時の対応
         string fileNamePrimary = textBoxPrimaryFileName.Text;
@@ -1350,8 +1368,11 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
                 (IsSpotsSecondary, isSpotsSecondaryKey) = ([.. Ring.IsSpots], $"{currentPath}|{currentFrame}");
         }
 
-        if (formMain.FilePath +  Path.GetFileName( formMain.FileName) != fileName)
-            formMain.ReadImage(fileName);
+        //if (formMain.FilePath +  Path.GetFileName( formMain.FileName) != fileName) // 261217Cl 変更前
+        //    formMain.ReadImage(fileName);
+        // 261217Cl 変更 (N2-118): 読めなければ false (前の画像のまま。呼び出し元が止める)
+        if (formMain.FilePath +  Path.GetFileName( formMain.FileName) != fileName && !formMain.ReadImage(fileName))
+            return false;
 
         //sequentialImageの時の対応
         if (num >= 0)
@@ -1376,6 +1397,7 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         IP.SrcHeight = formMain.IP.SrcHeight;
         formMain.RequestUnroll(); // 261130Cl 追加: 上でマスクを戻した
         formMain.Draw();
+        return true; // 261217Cl 追加 (N2-118)
     }
 
     /// <summary>
@@ -1480,7 +1502,12 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
 
     private List<EllipseParameter> CollectEllipses(double progress, bool IsPrimary)
     {
-        return CollectEllipses(progress, IsPrimary, true);
+        //return CollectEllipses(progress, IsPrimary, true); // 261217Cl 変更前
+        // 261217Cl 変更 (N2-129・N2-130): 取り消し (利用者・リング不足の自動停止) の後は結果を返さずに OperationCanceledException で抜ける。
+        //   以前は null や空のリストが次の計算に渡り、NRE になるか、波長などを NaN で上書きしてから止まっていた
+        var ellipses = CollectEllipses(progress, IsPrimary, true);
+        if (backgroundWorkerRefine.CancellationPending) throw new OperationCanceledException();
+        return ellipses;
     }
 
     //260413Cl delegate CollectEllipsesCallBack 廃止 → Func に置換
@@ -1498,10 +1525,11 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         //読み込んでいる画像が違ったら
         if (formMain.SequentialImageMode || IsPrimary != (textBoxPrimaryFileName.Text == formMain.FilePath + Path.GetFileName( formMain.FileName)))
         {
-            if (IsPrimary)
-                SetImage(true);
-            else
-                SetImage(false);
+            //if (IsPrimary) // 261217Cl 変更前 (4 行)
+            //    SetImage(true);
+            //else
+            //    SetImage(false);
+            if (!SetImage(IsPrimary)) throw new InvalidDataException(Crystallography.Localization.Loc(en: "Failed to read the image.", ja: "画像を読めなかった。")); // 261217Cl 追加 (N2-118): 前の画像で精密化を続けない (完了の処理で表示する)
         }
 
         int profileNumber = IsPrimary ? 0 : 1;
@@ -1583,6 +1611,7 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
                 $"   Estimated remaining time: {(double)(toolStripProgressBar1.Maximum - toolStripProgressBar1.Value) / toolStripProgressBar1.Value * sw.ElapsedMilliseconds / 1000.0:f2} sec.";
 
             Application.DoEvents();
+            if (backgroundWorkerRefine.CancellationPending) return null; // 261217Cl 追加 (N2-134): 上の DoEvents の間に押された停止で、次の方向へ進まない
         }
         //5方向以上のデータを得られたリングのみ採用する
         for (int i = ellipseParameters.Count - 1; i >= 0; i--)
@@ -1598,7 +1627,10 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         if (ellipseParameters.Count < 2)
             if (!(!checkBoxRefineWaveLength.Checked && checkBoxRefineFilmDistance.Checked && !checkBoxRefinePixelSize.Checked && !checkBoxRefineTiltCorrection.Checked))
                 //集まった楕円情報が1つ以下で、かつカメラ長だけをフィッティングしたい場合でなければ･･･
+            {
+                refineStopReason = Crystallography.Localization.Loc(en: "Stopped: fewer than 2 rings were found in 5 or more directions.", ja: "止めた: 5 方向以上で見つかったリングが 2 本未満。"); // 261217Cl 追加 (N2-122)
                 backgroundWorkerRefine.CancelAsync();
+            }
 
         backgroundWorkerRefine.ReportProgress(0);
 
@@ -1611,10 +1643,16 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
     /// </summary>
     private void SetPixelShape(List<EllipseParameter> ellipses, bool distortion)
     {
-        Geometry.GetPixelShape([.. ellipses], ref IP.PixSizeX, ref IP.PixSizeY, ref IP.ksi, ref PixSizeXDev, ref PixSizeYDev, ref KsiDev, distortion);
+        //Geometry.GetPixelShape([.. ellipses], ref IP.PixSizeX, ref IP.PixSizeY, ref IP.ksi, ref PixSizeXDev, ref PixSizeYDev, ref KsiDev, distortion); // 261217Cl 変更前
+        // 261217Cl 変更 (N2-65): 使える楕円が無く値を変えなかった (false) ときは、表示を書き換えず、完了の表示で失敗を知らせる
+        //   フラグは最後の試行の結果 (途中で失敗しても、後の反復で求まれば下ろす。N2-121)
+        pixelShapeFailed = !Geometry.GetPixelShape([.. ellipses], ref IP.PixSizeX, ref IP.PixSizeY, ref IP.ksi, ref PixSizeXDev, ref PixSizeYDev, ref KsiDev, distortion);
+        if (pixelShapeFailed) return;
 
         textBoxRefinedPixelKsi.RadianValue = IP.ksi;
-        textBoxRefinedPixelKsiDev.RadianValue = KsiDev;
+        //textBoxRefinedPixelKsiDev.RadianValue = KsiDev; // 261217Cl 変更前
+        if (distortion) textBoxRefinedPixelKsiDev.RadianValue = KsiDev; // 261217Cl 変更 (N2-123): KsiDev は歪みを求めたときだけ更新される
+        else textBoxRefinedPixelKsiDev.Value = double.NaN;
 
         textBoxRefinedPixelSizeX.Value = IP.PixSizeX;
         textBoxPixelSizeXDev.Value = PixSizeXDev;
@@ -2022,6 +2060,12 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
 
         sw.Stop();
         resetHorizontalMode();
+        // 261217Cl 追加: 精密化の途中の例外 (例: Ring.GetProfileForFindTiltCorrection の準備の失敗・画像を読めない) を黙って捨てずに表示する (以前は e.Error を見ていなかった)
+        //   取り消し (自動で止めたときはその理由、N2-122) は DoWork が e.Cancel で伝える (N2-124)
+        if (e.Error != null)
+            toolStripStatusLabel1.Text = Crystallography.Localization.Loc(en: "Refinement stopped: ", ja: "精密化が止まった: ") + e.Error.Message;
+        else if (e.Cancelled)
+            toolStripStatusLabel1.Text = refineStopReason ?? Crystallography.Localization.Loc(en: "Cancelled.", ja: "取り消した。");
         formMain.toolStripStatusLabel.Text = Crystallography.Localization.Loc(en: "Calculating Time (Find Parameter):  ", ja: "計算時間 (パラメータ探索):  ", de: "Berechnungszeit (Parameter finden):  ", fr: "Temps de calcul (Rechercher le paramètre) :  ", es: "Tiempo de cálculo (Buscar parámetro):  ", pt: "Tempo de cálculo (Encontrar parâmetro):  ", it: "Tempo di calcolo (Trova parametro):  ", ru: "Время вычисления (Поиск параметра):  ", zhHans: "计算时间（查找参数）：  ", zhHant: "計算時間 (尋找參數):  ", ko: "계산 시간 (Find Parameter):  ") + (sw.ElapsedMilliseconds).ToString() + "ms";
 
         IsSkipTextChangeEvent = false;
@@ -2043,12 +2087,19 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
     //最適化スレッドの開始イベント発生時
     private void backgroundWorkerRefine_DoWork(object sender, DoWorkEventArgs e)
     {
-        RefineParameters();
+        //RefineParameters(); // 261217Cl 変更前
+        // 261217Cl 変更 (N2-120・N2-124・N2-130): 取り消しを完了の処理へ e.Cancelled で伝える (CancellationPending は完了の処理の前に下ろされる)。
+        //   CollectEllipses が取り消しで投げる OperationCanceledException だけを取り消しとして受け、ほかの例外はそのまま e.Error へ
+        try { RefineParameters(); }
+        catch (OperationCanceledException) when (backgroundWorkerRefine.CancellationPending) { } // 261217Cl (N2-133): 取り消したときの例外だけ
+        e.Cancel = backgroundWorkerRefine.CancellationPending;
     }
 
     private void RefineParameters()
     {
         if (crystal[0].Plane == null) return;
+        pixelShapeFailed = false; // 261217Cl 追加 (N2-65)
+        refineStopReason = null; // 261217Cl 追加 (N2-122)
 
         //チェックされているものを設定
         for (int i = 0; i < 2; i++)
@@ -2102,8 +2153,11 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         numericalTextBoxRefinedSphericalRadius.Value = numericalTextBoxSphericalRadius.Value;
 
         textBoxWaveLengthDev.Text = "N.A.";
-        textBoxPixelSizeXDev.Text = "N.A.";
-        textBoxPixelSizeYDev.Text = "N.A.";
+        //textBoxPixelSizeXDev.Text = "N.A."; // 261217Cl 変更前 (2 行: 表示だけを変え、内部の値は前のまま残っていた)
+        //textBoxPixelSizeYDev.Text = "N.A.";
+        // 261217Cl 変更 (N2-123・N2-127): 前の精密化の偏差を値ごと消す (NaN は NaNText の "N.A." で表示する)
+        PixSizeXDev = PixSizeYDev = KsiDev = double.NaN;
+        textBoxPixelSizeXDev.Value = textBoxPixelSizeYDev.Value = textBoxRefinedPixelKsiDev.Value = double.NaN;
         textBoxCameraLengthDev.Text = "N.A.";
 
         formMain.IP.Mode = HorizontalAxis.Length;//アングルモードかピクセルモードか
@@ -2129,7 +2183,8 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
         if (textBoxSecondaryFileName.Text == "")//1イメージのとき
         {
             SetRefinedIntegralProperty(true);
-            SetImage(true);
+            //SetImage(true); // 261217Cl 変更前
+            if (!SetImage(true)) throw new InvalidDataException(Crystallography.Localization.Loc(en: "Failed to read the image.", ja: "画像を読めなかった。")); // 261217Cl 追加 (N2-118): 前の画像で精密化を続けない (完了の処理で表示する)
 
             for (int j = 0; j < Repetition; j++)
             {
@@ -2320,8 +2375,13 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
             }
         }//2imageモード終了
 
+        if (backgroundWorkerRefine.CancellationPending) return; // 261217Cl 追加 (N2-120): 取り消した・自動で止めたときは「完了」と出さない (完了の処理で表示する)
         toolStripProgressBar1.Value = toolStripProgressBar1.Maximum;
         toolStripStatusLabel1.Text = string.Format(Crystallography.Localization.Loc(en: "Completed !  Elapsed time: {0}sec.", ja: "完了 !  経過時間: {0}秒", de: "Fertig !  Verstrichene Zeit: {0}Sek.", fr: "Terminé !  Temps écoulé : {0} s.", es: "¡Completado!  Tiempo transcurrido: {0}seg.", pt: "Concluído !  Tempo decorrido: {0}seg.", it: "Completato !  Tempo trascorso: {0}sec.", ru: "Завершено !  Затраченное время: {0}с.", zhHans: "已完成！  耗时：{0}秒。", zhHant: "已完成！  經過時間: {0}秒。", ko: "완료 !  경과 시간: {0}sec."), (sw.ElapsedMilliseconds / 1000.0).ToString("f2")); // 260626Cl Loc化
+        if (pixelShapeFailed) // 261217Cl 追加 (N2-65): ピクセルの形を求められなかったことを知らせる (値は前のまま)
+            toolStripStatusLabel1.Text += Crystallography.Localization.Loc(
+                en: "   Pixel shape was not refined (no usable rings); the previous values are kept.",
+                ja: "   ピクセルの形は求められなかった (使えるリングが無い)。前の値のまま。");
     }
 
     /// <summary>
@@ -3165,7 +3225,8 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
             //    formMain.ReadImage(fileName[0]);
             // 261124Cl 変更: 手書きの拡張子一覧をやめ、メイン画面のドロップと同じ ImageIO.IsReadable で判定する。読めない形式なら何もしない
             if (!ImageIO.IsReadable(ext)) return;
-            formMain.ReadImage(fileName[0]);
+            //formMain.ReadImage(fileName[0]); // 261217Cl 変更前
+            if (!formMain.ReadImage(fileName[0])) return; // 261217Cl 変更 (N2-118): 読めなければ欄を変えない
             textBoxPrimaryFileName.Text = fileName[0];
 
             if (formMain.SequentialImageMode && Ring.SequentialImageIntensities.Count >= 2)
@@ -3190,7 +3251,8 @@ public partial class FormFindParameter : FormBase //260604Cl FormBase 継承に�
             //    formMain.ReadImage(fileName[0]);
             // 261124Cl 変更: primary のドロップと同じ (ImageIO.IsReadable で判定し、読めない形式なら何もしない)
             if (!ImageIO.IsReadable(ext)) return;
-            formMain.ReadImage(fileName[0]);
+            //formMain.ReadImage(fileName[0]); // 261217Cl 変更前
+            if (!formMain.ReadImage(fileName[0])) return; // 261217Cl 変更 (N2-118): 読めなければ欄を変えない
             textBoxSecondaryFileName.Text = fileName[0];
 
             if (formMain.SequentialImageMode && Ring.SequentialImageIntensities.Count >= 2)

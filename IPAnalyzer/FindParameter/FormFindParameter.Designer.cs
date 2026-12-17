@@ -1296,6 +1296,7 @@ partial class FormFindParameter //260604Cl 基底クラス宣言は FormFindPara
         textBoxRefinedPixelKsiDev.DecimalPlaces = 10;
         textBoxRefinedPixelKsiDev.FooterBackColor = System.Drawing.SystemColors.Control;
         textBoxRefinedPixelKsiDev.HeaderBackColor = System.Drawing.SystemColors.Control;
+        textBoxRefinedPixelKsiDev.NaNText = "N.A."; // 261217Cl 追加 (N2-127): 未設定 (NaN) の偏差の表示
         textBoxRefinedPixelKsiDev.Name = "textBoxRefinedPixelKsiDev";
         textBoxRefinedPixelKsiDev.ReadOnly = true;
         textBoxRefinedPixelKsiDev.SkipEventDuringInput = false;
@@ -1435,6 +1436,7 @@ partial class FormFindParameter //260604Cl 基底クラス宣言は FormFindPara
         textBoxPixelSizeYDev.DecimalPlaces = 10;
         textBoxPixelSizeYDev.FooterBackColor = System.Drawing.SystemColors.Control;
         textBoxPixelSizeYDev.HeaderBackColor = System.Drawing.SystemColors.Control;
+        textBoxPixelSizeYDev.NaNText = "N.A."; // 261217Cl 追加 (N2-127): 未設定 (NaN) の偏差の表示
         textBoxPixelSizeYDev.Name = "textBoxPixelSizeYDev";
         textBoxPixelSizeYDev.ReadOnly = true;
         textBoxPixelSizeYDev.SkipEventDuringInput = false;
@@ -1675,6 +1677,7 @@ partial class FormFindParameter //260604Cl 基底クラス宣言は FormFindPara
         textBoxPixelSizeXDev.DecimalPlaces = 10;
         textBoxPixelSizeXDev.FooterBackColor = System.Drawing.SystemColors.Control;
         textBoxPixelSizeXDev.HeaderBackColor = System.Drawing.SystemColors.Control;
+        textBoxPixelSizeXDev.NaNText = "N.A."; // 261217Cl 追加 (N2-127): 未設定 (NaN) の偏差の表示
         textBoxPixelSizeXDev.Name = "textBoxPixelSizeXDev";
         textBoxPixelSizeXDev.ReadOnly = true;
         textBoxPixelSizeXDev.SkipEventDuringInput = false;

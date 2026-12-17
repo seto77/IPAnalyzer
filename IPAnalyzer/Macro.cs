@@ -976,9 +976,15 @@ public class Macro : MacroBase
         public void ReadImageHDF(string _fileName = "", bool? flag = null) => Execute(() =>
         {
             if (_fileName == "")
-                p.main.OpenImageDialog();
-            else
-                p.main.ReadImage(_fileName, flag);
+                //p.main.OpenImageDialog(); // 261217Cl 変更前
+            {
+                if (p.main.OpenImageDialog() == false) // 261217Cl 変更 (N2-131): 選んだ画像を読めなければ例外 (ダイアログの取り消しは従来どおり何もしない)
+                    throw new System.IO.InvalidDataException("Failed to read the selected image.");
+            }
+            //else // 261217Cl 変更前
+            //    p.main.ReadImage(_fileName, flag);
+            else if (!p.main.ReadImage(_fileName, flag)) // 261217Cl 変更 (N2-119): 読めなければ例外でマクロに知らせる (前の画像で続けて別の名前で保存しない)
+                throw new System.IO.InvalidDataException("Failed to read the image: " + _fileName);
         });
 
         /// <summary>
@@ -989,10 +995,17 @@ public class Macro : MacroBase
         public void ReadImage(string _fileName = "", bool? flag = null) => Execute(new Action(() =>
         {
             // 260414Cl readImageToolStripMenuItem_Click 直接呼出を廃止し OpenImageDialog 経由に
-            if (!System.IO.File.Exists(_fileName))
-                p.main.OpenImageDialog();
-            else
-                p.main.ReadImage(_fileName, flag);
+            //if (!System.IO.File.Exists(_fileName)) // 261217Cl 変更前 (N2-125: 一括処理の途中で消えたファイルでダイアログが開き、取り消すと前の画像で続いた)
+            if (_fileName == "") // 261217Cl 変更 (N2-125): ダイアログは名前を省いたときだけ (Help の説明どおり)。無いパスは下で例外
+                //p.main.OpenImageDialog(); // 261217Cl 変更前
+            {
+                if (p.main.OpenImageDialog() == false) // 261217Cl 変更 (N2-131): 選んだ画像を読めなければ例外 (ダイアログの取り消しは従来どおり何もしない)
+                    throw new System.IO.InvalidDataException("Failed to read the selected image.");
+            }
+            //else // 261217Cl 変更前
+            //    p.main.ReadImage(_fileName, flag);
+            else if (!p.main.ReadImage(_fileName, flag)) // 261217Cl 変更 (N2-119): 読めなければ例外でマクロに知らせる (前の画像で続けて別の名前で保存しない)
+                throw new System.IO.InvalidDataException("Failed to read the image: " + _fileName);
         }));
 
         [Help("Save current image. Legacy alias; defaults to Tiff format.", "string fileName")]
