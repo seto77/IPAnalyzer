@@ -7,6 +7,7 @@ Last updated: 2026-12-29
 ### Daily (最大14日保持)
 | Date | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-12-28 | 0 | 0 |
 | 2026-12-27 | 4 | 2 |
 | 2026-12-26 | 2 | 2 |
 | 2026-12-25 | 4 | 3 |
@@ -23,6 +24,7 @@ Last updated: 2026-12-29
 ### Weekly (最大14週保持)
 | Period | Total Views | Unique Visitors |
 | ---- | ---- | ---- |
+| 2026-W53 | 0 | 0 |
 | 2026-W52 | 20 | 17 |
 | 2026-W51 | 37 | 26 |
 | 2026-W50 | 30 | 23 |
@@ -61,6 +63,7 @@ Last updated: 2026-12-29
 ### Daily (最大14日保持)
 | Date | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-12-28 | 18 | 11 |
 | 2026-12-27 | 33 | 18 |
 | 2026-12-26 | 33 | 13 |
 | 2026-12-25 | 7 | 6 |
@@ -77,6 +80,7 @@ Last updated: 2026-12-29
 ### Weekly (最大14週保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
+| 2026-W53 | 18 | 11 |
 | 2026-W52 | 145 | 83 |
 | 2026-W51 | 135 | 84 |
 | 2026-W50 | 108 | 59 |
@@ -94,7 +98,7 @@ Last updated: 2026-12-29
 ### Monthly (最大12か月保持)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026-12 | 568 | 319 |
+| 2026-12 | 586 | 330 |
 | 2026-11 | 541 | 305 |
 | 2026-10 | 353 | 247 |
 | 2026-09 | 253 | 183 |
@@ -108,7 +112,7 @@ Last updated: 2026-12-29
 ### Yearly (無制限)
 | Period | Total Clones | Unique Cloners |
 | ---- | ---- | ---- |
-| 2026 | 3938 | 2101 |
+| 2026 | 3956 | 2112 |
 
 ## Referrers
 
@@ -378,7 +382,7 @@ Last updated: 2026-12-29
 | v.3.984 | 2026-12-04 | IPAnalyzer-setup_arm64.msi | 4 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984.zip | 8 |
 | v.3.984 | 2026-12-04 | IPAnalyzer-v.3.984_arm64.zip | 2 |
-| v.3.984 | 2026-12-04 | IPAnalyzerSetup.msi | 12 |
+| v.3.984 | 2026-12-04 | IPAnalyzerSetup.msi | 13 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-setup.msi | 20 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-setup_arm64.msi | 6 |
 | v.3.983 | 2026-12-02 | IPAnalyzer-v.3.983.zip | 5 |
@@ -425,7 +429,7 @@ Last updated: 2026-12-29
 | v.3.955 | 2023-12-13 | IPAnalyzerSetup.msi | 107 |
 | v.3.953 | 2023-11-29 | IPAnalyzerSetup.msi | 56 |
 
-**TOTAL: 2316**
+**TOTAL: 2317**
 
 ## Stats
 
